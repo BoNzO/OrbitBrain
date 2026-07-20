@@ -3,7 +3,7 @@
 ## Current status
 
 - **Phase**: 01 — Governance
-- **Status**: in progress
+- **Status**: done
 - **Last updated**: 2026-07-20
 - **Next up**: scaffold Vite + React (fase 02)
 
@@ -11,4 +11,4 @@
 
 | Data       | Task                                                                                                            | Esito       | PR/Note |
 | ---------- | --------------------------------------------------------------------------------------------------------------- | ----------- | ------- |
-| 2026-07-20 | Setup governance + tooling: AGENTS.md, PROGRESS.md, docs, configs ESLint/TS/Pretier, CI, no-mistakes, skill AXI | in progress | —       |
+| 2026-07-20 | Setup governance + tooling: AGENTS.md, PROGRESS.md, docs, configs (ESLint/TS/Prettier), CI, no-mistakes init, AXI skills install | done | — |
