@@ -9,6 +9,6 @@
 
 ## Log
 
-| Data       | Task                                                                                                            | Esito       | PR/Note |
-| ---------- | --------------------------------------------------------------------------------------------------------------- | ----------- | ------- |
-| 2026-07-20 | Setup governance + tooling: AGENTS.md, PROGRESS.md, docs, configs (ESLint/TS/Prettier), CI, no-mistakes init, AXI skills install | done | — |
+| Data       | Task                                                                                                                             | Esito | PR/Note |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------- | ----- | ------- |
+| 2026-07-20 | Setup governance + tooling: AGENTS.md, PROGRESS.md, docs, configs (ESLint/TS/Prettier), CI, no-mistakes init, AXI skills install | done  | —       |

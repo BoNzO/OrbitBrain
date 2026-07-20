@@ -10,8 +10,8 @@ Ogni fase ha un piano in `docs/phases/phase-XX-nome.md` che definisce obiettivo,
 
 ## Fasi
 
-| Fase | Nome                 | Stato       |
-| ---- | -------------------- | ----------- |
-| 01 | Governance + tooling | done |
-| 02   | Web app scaffold     | planned     |
-| 03   | —                    | —           |
+| Fase | Nome                 | Stato   |
+| ---- | -------------------- | ------- |
+| 01   | Governance + tooling | done    |
+| 02   | Web app scaffold     | planned |
+| 03   | —                    | —       |
