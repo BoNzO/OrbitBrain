@@ -11,7 +11,7 @@ Fase 0      [x] Governance alignment (pnpm workspaces, docs committed, AGENTS.md
 Piano 1 v3  [x] Core Backend
 Piano 2 v3  [x] Planet Generator
 Piano 3 v3  [x] Frontend PWA
-Piano 4 v3  [ ] Motore Semantico
+Piano 4 v3  [x] Motore Semantico
 Piano 5A v3 [ ] Schermate Mancanti
 Piano 5B    [ ] Gesture Avanzate
 Piano 5C    [ ] Cattura Avanzata
@@ -200,4 +200,9 @@ Queste deviazioni sono state applicate rispetto a quanto scritto nei piani. Non 
 | 2026-07-20 | Piano 3 | Task 6 — Import Page                     | c5e2cb3     |
 | 2026-07-20 | Piano 3 | Task 7 — Capture, Surface, Daily Surface | 7bb9c73     |
 | 2026-07-20 | Piano 3 | Task 8 — Build + PWA                     | dd97624     |
-| 2026-07-20 | Piano 3 | Merge feat/plan-3-frontend-v3 → main     | 8315340     |
+| 2026-07-20 | Piano 4 | Task 1 — Migrazione DB e tipi | 9d523f1 |
+| 2026-07-20 | Piano 4 | Task 2+3+4 — Embedding, Clustering, Reasoning agents | e3855df |
+| 2026-07-20 | Piano 4 | Task 5+6+7 — Etere, Aggregator, Planet Manager services | 0080884 |
+| 2026-07-20 | Piano 4 | Task 8+9 — Reasoning Service, Orchestrator, Routes, Scheduler | b94b0a3 |
+| 2026-07-20 | Piano 4 | Task 10 — Test integrazione Piano 4 | 271c69e |
+| 2026-07-20 | Piano 4 | Merge feat/plan-4-semantic-engine → main | f780b14 |
