@@ -4,9 +4,10 @@ import { useState } from "react";
 interface Props {
   onSubmit: (rawText: string) => void;
   sending: boolean;
+  placeholder?: string;
 }
 
-export function CaptureField({ onSubmit, sending }: Props) {
+export function CaptureField({ onSubmit, sending, placeholder }: Props) {
   const [text, setText] = useState("");
 
   function handleSubmit() {
@@ -25,7 +26,7 @@ export function CaptureField({ onSubmit, sending }: Props) {
           !e.shiftKey &&
           (e.preventDefault(), handleSubmit())
         }
-        placeholder="Cosa ti passa per la mente?"
+        placeholder={placeholder ?? "Cosa ti passa per la mente?"}
         rows={4}
         className="w-full bg-void-800/50 border border-blue-900/30 rounded-2xl px-4 py-4
           text-blue-100 font-body text-sm focus:outline-none focus:border-blue-700/50 resize-none"

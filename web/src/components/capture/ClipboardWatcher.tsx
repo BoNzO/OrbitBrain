@@ -1,16 +1,62 @@
 "use client";
 import { useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { useClipboardCapture } from "@/hooks/useClipboardCapture";
 
 export function ClipboardWatcher() {
-  useEffect(() => {
-    const handler = (e: ClipboardEvent) => {
-      const text = e.clipboardData?.getData("text");
-      if (text && text.length > 20) {
-      }
-    };
-    document.addEventListener("copy", handler);
-    return () => document.removeEventListener("copy", handler);
-  }, []);
+  const { pendingText, checkClipboard, confirmCapture, dismiss } =
+    useClipboardCapture();
 
-  return null;
+  useEffect(() => {
+    const handleFocus = () => checkClipboard();
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") checkClipboard();
+    };
+
+    window.addEventListener("focus", handleFocus);
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    return () => {
+      window.removeEventListener("focus", handleFocus);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, [checkClipboard]);
+
+  return (
+    <AnimatePresence>
+      {pendingText && (
+        <motion.div
+          key="clipboard-toast"
+          initial={{ opacity: 0, y: 60, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 40, scale: 0.97 }}
+          transition={{ type: "spring", stiffness: 500, damping: 35 }}
+          className="fixed bottom-20 left-4 right-4 z-40
+            bg-void-800 border border-blue-900/30 rounded-2xl
+            px-4 py-3 shadow-2xl"
+        >
+          <p className="font-body text-blue-300/80 text-sm leading-relaxed line-clamp-2 mb-3">
+            {pendingText}
+          </p>
+          <div className="flex gap-2">
+            <button
+              onClick={confirmCapture}
+              className="flex-1 py-2 font-display text-xs tracking-widest
+                text-blue-300 border border-blue-800/50 rounded-xl
+                hover:border-blue-600/70 transition-colors"
+            >
+              cattura
+            </button>
+            <button
+              onClick={dismiss}
+              className="px-4 py-2 font-body text-xs text-blue-700
+                hover:text-blue-500 transition-colors"
+            >
+              ignora
+            </button>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
 }

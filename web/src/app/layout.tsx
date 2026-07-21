@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { ClipboardWatcher } from "@/components/capture/ClipboardWatcher";
 
 export const metadata: Metadata = {
   title: "MIRROR",
@@ -28,6 +29,7 @@ export default function RootLayout({
   return (
     <html lang="it" className="dark">
       <body className="bg-void-950 text-blue-100 font-body antialiased">
+        <ClipboardWatcher />
         {children}
       </body>
     </html>

@@ -1,0 +1,99 @@
+import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
+import Fastify from "fastify";
+import { initDb, closeDb } from "../src/db/client.js";
+import { capturesRoutes } from "../src/routes/captures.js";
+
+const { mockCreate } = vi.hoisted(() => ({ mockCreate: vi.fn() }));
+vi.mock("openai", () => ({
+  default: vi.fn(function () {
+    return { chat: { completions: { create: mockCreate } } };
+  }),
+}));
+
+vi.mock("../src/agents/interpretation.agent.js", () => ({
+  interpretCapture: vi.fn().mockResolvedValue({
+    type: "context",
+    content: "Lista della spesa",
+    planet_hint: "quotidiano",
+    needs_clarification: false,
+  }),
+}));
+
+vi.mock("../src/agents/multimodal.agent.js", () => ({
+  analyzeImage: vi.fn().mockResolvedValue({
+    has_structured_content: true,
+    content_type: "list",
+    extracted_text: "Comprare: latte, pane, pasta",
+    intent_hint: "lista della spesa",
+    planet_hint: "quotidiano",
+    confidence: 0.92,
+  }),
+  analyzeUrl: vi.fn().mockResolvedValue({
+    has_structured_content: true,
+    content_type: "article",
+    extracted_text: "Articolo sulla produttività",
+    intent_hint: "leggere dopo",
+    planet_hint: "studio",
+    confidence: 0.88,
+    source_url: "https://example.com",
+  }),
+  isStructuredContent: vi.fn().mockReturnValue(true),
+}));
+
+describe("Multimodal Capture Routes", () => {
+  let app: ReturnType<typeof Fastify>;
+
+  beforeAll(async () => {
+    initDb(":memory:");
+    app = Fastify();
+    await app.register(capturesRoutes);
+    await app.ready();
+  });
+
+  afterAll(async () => {
+    await app.close();
+    closeDb();
+  });
+
+  it("should handle image capture", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: "/captures/image",
+      body: {
+        imageBase64: Buffer.from("fake").toString("base64"),
+        mimeType: "image/jpeg",
+        source: "screenshot",
+      },
+    });
+    expect(res.statusCode).toBe(201);
+    const body = res.json();
+    expect(body.skipped).toBeFalsy();
+  });
+
+  it("should skip non-structured images", async () => {
+    const { isStructuredContent } =
+      await import("../src/agents/multimodal.agent.js");
+    vi.mocked(isStructuredContent).mockReturnValueOnce(false);
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/captures/image",
+      body: {
+        imageBase64: Buffer.from("photo").toString("base64"),
+        mimeType: "image/jpeg",
+        source: "camera_roll",
+      },
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().skipped).toBe(true);
+  });
+
+  it("should handle URL capture", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: "/captures/url",
+      body: { url: "https://example.com/article" },
+    });
+    expect(res.statusCode).toBe(201);
+  });
+});

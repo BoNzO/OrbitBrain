@@ -207,5 +207,5 @@ Queste deviazioni sono state applicate rispetto a quanto scritto nei piani. Non 
 | 2026-07-20 | Piano 4  | Task 10 — Test integrazione Piano 4                                                                        | 271c69e     |
 | 2026-07-20 | Piano 5A | Task 1 — Tipi e API client                                                                                 | a788a2f     |
 | 2026-07-20 | Piano 5A | Task 2-8 — usePlanetDetail, PinchSplit, IntentsList, NotesList, Detail page, EtereSearch, Essenza, Memoria | 615d135     |
-| 2026-07-20 | Piano 5B | Task 1-8 — Porta Oggi, Periscopio, Eclipse Mode | 08b2beb |
-| 2026-07-20 | Piano 5B | Merge feat/plan-5b-gestures → main | c9f445a |
+| 2026-07-20 | Piano 5B | Task 1-8 — Porta Oggi, Periscopio, Eclipse Mode                                                            | 08b2beb     |
+| 2026-07-20 | Piano 5B | Merge feat/plan-5b-gestures → main                                                                         | c9f445a     |
