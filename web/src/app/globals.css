@@ -1,5 +1,9 @@
 @import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap");
 
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 :root {
   --font-cinzel: "Cinzel", serif;
   --font-dm-sans: "DM Sans", sans-serif;
@@ -25,8 +29,11 @@ body::before {
   content: "";
   position: fixed;
   inset: 0;
-  background-image:
-    radial-gradient(1px 1px at 20% 30%, #ffffff22, transparent),
+  background-image: radial-gradient(
+      1px 1px at 20% 30%,
+      #ffffff22,
+      transparent
+    ),
     radial-gradient(1px 1px at 60% 15%, #ffffff18, transparent),
     radial-gradient(1px 1px at 80% 60%, #ffffff15, transparent),
     radial-gradient(1px 1px at 10% 70%, #ffffff20, transparent),
