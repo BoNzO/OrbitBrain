@@ -21,6 +21,7 @@ export default function PlanetDetailPage() {
     usePlanetDetail(id);
   const { planets } = usePlanets();
   const [activeTab, setActiveTab] = useState<Tab>("intents");
+  const [wantDelete, setWantDelete] = useState(false);
 
   const glowColor = planet?.genome?.visual_dna.palette.glow ?? "#5a8aff";
   const planetType = planet?.genome?.visual_dna.planet_type ?? "";
