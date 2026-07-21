@@ -1,13 +1,14 @@
 "use client";
-import type { SurfaceSlot } from "@/lib/types";
+import type { SurfaceSlot as SurfaceSlotType } from "@/lib/types";
 
 interface Props {
-  slot: SurfaceSlot;
+  slot: SurfaceSlotType;
+  planetGlow?: string;
   onComplete?: (intentId: string) => void;
   onSnooze?: (intentId: string) => void;
 }
 
-export function SurfaceSlot({ slot, onComplete, onSnooze }: Props) {
+export function SurfaceSlot({ slot, planetGlow, onComplete, onSnooze }: Props) {
   const layerColors: Record<string, string> = {
     oggi: "border-blue-600/30 bg-blue-900/10",
     settimana: "border-blue-800/20 bg-void-800/30",

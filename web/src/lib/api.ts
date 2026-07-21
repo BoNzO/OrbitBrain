@@ -104,4 +104,29 @@ export const api = {
         }),
       }),
   },
+  engine: {
+    status: () => fetchApi("/engine/status"),
+    run: () => fetchApi("/engine/run", { method: "POST" }),
+    mergeProposals: () =>
+      fetchApi<import("./types").PlanetMergeProposal[]>(
+        "/planets/proposals/merge",
+      ),
+    splitProposals: () =>
+      fetchApi<import("./types").PlanetSplitProposal[]>(
+        "/planets/proposals/split",
+      ),
+    acceptMerge: (id: string) =>
+      fetchApi(`/planets/proposals/merge/${id}/accept`, { method: "POST" }),
+    rejectMerge: (id: string) =>
+      fetchApi(`/planets/proposals/merge/${id}/reject`, { method: "POST" }),
+    acceptSplit: (id: string) =>
+      fetchApi(`/planets/proposals/split/${id}/accept`, { method: "POST" }),
+    rejectSplit: (id: string) =>
+      fetchApi(`/planets/proposals/split/${id}/reject`, { method: "POST" }),
+  },
+  insights: {
+    list: () => fetchApi<import("./types").Insight[]>("/insights"),
+    markSeen: (id: string) =>
+      fetchApi(`/insights/${id}/seen`, { method: "POST" }),
+  },
 };

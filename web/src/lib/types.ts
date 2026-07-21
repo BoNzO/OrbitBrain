@@ -120,3 +120,52 @@ export interface EtereSearchResult {
   similarity: number;
   created_at: string;
 }
+
+export interface EtereStats {
+  total_captures: number;
+  indexed_captures: number;
+  pending_captures: number;
+  coverage_percentage: number;
+}
+
+export interface PlanetMergeProposal {
+  id: string;
+  planet_a_id: string;
+  planet_b_id: string;
+  similarity_score: number;
+  status: "pending" | "accepted" | "rejected";
+  proposed_at: string;
+}
+
+export interface PlanetSplitProposal {
+  id: string;
+  planet_id: string;
+  cluster_a: { name: string; note_ids: string[]; theme: string };
+  cluster_b: { name: string; note_ids: string[]; theme: string };
+  status: "pending" | "accepted" | "rejected";
+  proposed_at: string;
+}
+
+export interface Insight {
+  id: string;
+  type: "connection" | "pattern" | "contradiction" | "abandoned" | "emerging";
+  title: string;
+  body: string;
+  planet_ids: string[];
+  seen: boolean;
+  surface_layer: string | null;
+  created_at: string;
+}
+
+export interface MemoriaSnapshot {
+  period: "week" | "month" | "3months" | "year";
+  label: string;
+  date: string;
+  planets: Array<{
+    id: string;
+    name: string;
+    stage: PlanetStage;
+    mass: number;
+    orbital_distance: number;
+  }>;
+}
