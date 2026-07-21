@@ -1,21 +1,13 @@
 {
   "name": "orbitbrain",
   "private": true,
-  "type": "module",
   "scripts": {
-    "lint": "eslint src/",
+    "dev": "pnpm --filter api dev",
+    "test": "pnpm -r test",
     "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "check": "pnpm lint && pnpm format:check && pnpm typecheck"
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
-    "@eslint/js": "^9.0.0",
-    "eslint": "^9.0.0",
-    "prettier": "^3.0.0",
-    "typescript": "^5.5.0",
-    "typescript-eslint": "^8.0.0",
-    "vitest": "^2.0.0"
+    "prettier": "^3.0.0"
   }
 }

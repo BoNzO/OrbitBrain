@@ -1,3 +1,6 @@
 dist/
 node_modules/
+.next/
 pnpm-lock.yaml
+api/dist/
+web/.next/
