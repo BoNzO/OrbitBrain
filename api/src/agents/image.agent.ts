@@ -9,10 +9,8 @@ const MAX_POLLS = 30;
 const STAGE_EVOLUTIONS: Record<string, string> = {
   PROTO_PIANETA:
     "forming planet, protoplanetary disk visible, unstable surface",
-  PIANETA:
-    "fully formed planet, stable atmosphere, defined surface features",
-  SISTEMA:
-    "mature planet with multiple visible moons, rich surface detail",
+  PIANETA: "fully formed planet, stable atmosphere, defined surface features",
+  SISTEMA: "mature planet with multiple visible moons, rich surface detail",
   GALASSIA:
     "ancient massive planet, complex atmospheric layers, iconic cosmic presence",
 };
@@ -35,16 +33,17 @@ async function pollPrediction(id: string): Promise<string[]> {
   throw new Error("Replicate polling timeout");
 }
 
-async function callReplicate(
-  body: Record<string, unknown>,
-): Promise<string[]> {
+async function callReplicate(body: Record<string, unknown>): Promise<string[]> {
   const res = await fetch(REPLICATE_API_URL, {
     method: "POST",
     headers: {
       Authorization: `Token ${config.replicate.apiKey}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ version: config.replicate.modelVersion, input: body }),
+    body: JSON.stringify({
+      version: config.replicate.modelVersion,
+      input: body,
+    }),
   });
   if (!res.ok) throw new Error(`Replicate error: ${res.status}`);
   const pred = (await res.json()) as {

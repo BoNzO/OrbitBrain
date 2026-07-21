@@ -120,9 +120,7 @@ export async function generateDailySurface(): Promise<DailySurface> {
 }
 
 export function snoozeIntent(intentId: string): void {
-  const snoozeUntil = new Date(
-    Date.now() + 48 * 60 * 60 * 1000,
-  ).toISOString();
+  const snoozeUntil = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
   getDb()
     .prepare("UPDATE intents SET snooze_until = ? WHERE id = ?")
     .run(snoozeUntil, intentId);

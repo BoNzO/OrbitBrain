@@ -21,8 +21,8 @@ app.get("/health", async () => ({ status: "ok", version: "0.1.0" }));
 initDb(config.db.path);
 
 if (config.nodeEnv !== "test") {
-  const worker = createEvolutionWorker(
-    async (job) => processEvolutionJob(job.data),
+  const worker = createEvolutionWorker(async (job) =>
+    processEvolutionJob(job.data),
   );
   worker.on("completed", (j) => console.log(`[Worker] ${j.id} done`));
   worker.on("failed", (j, err) =>

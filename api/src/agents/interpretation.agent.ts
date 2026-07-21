@@ -42,9 +42,7 @@ export async function interpretCapture(
   });
 
   try {
-    const parsed = JSON.parse(
-      response.choices[0]?.message?.content ?? "{}",
-    );
+    const parsed = JSON.parse(response.choices[0]?.message?.content ?? "{}");
     return {
       type: parsed.type ?? "context",
       content: parsed.content ?? rawText,

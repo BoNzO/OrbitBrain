@@ -59,6 +59,9 @@ export async function importRoutes(app: FastifyInstance) {
     updateImportStatus(req.params.id, "done", {
       planets_created: confirmed_planet_ids.length,
     });
-    return reply.send({ success: true, confirmed: confirmed_planet_ids.length });
+    return reply.send({
+      success: true,
+      confirmed: confirmed_planet_ids.length,
+    });
   });
 }

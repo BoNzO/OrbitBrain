@@ -45,9 +45,7 @@ async function run() {
         const [ssUrl, anchorUrl] = await Promise.all([
           uploadSprite(buffer, `${key}_sheet.png`),
           uploadSprite(
-            Buffer.from(
-              await fetch(frameUrls[0]).then((r) => r.arrayBuffer()),
-            ),
+            Buffer.from(await fetch(frameUrls[0]).then((r) => r.arrayBuffer())),
             `${key}_anchor.png`,
           ),
         ]);

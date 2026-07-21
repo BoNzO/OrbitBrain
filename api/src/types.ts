@@ -1,9 +1,5 @@
 export type PlanetStage =
-  | "NEBULOSA"
-  | "PROTO_PIANETA"
-  | "PIANETA"
-  | "SISTEMA"
-  | "GALASSIA";
+  "NEBULOSA" | "PROTO_PIANETA" | "PIANETA" | "SISTEMA" | "GALASSIA";
 
 export const STAGE_THRESHOLDS: Record<PlanetStage, number> = {
   NEBULOSA: 0,
@@ -22,31 +18,16 @@ export const STAGE_LABELS: Record<PlanetStage, string> = {
 };
 
 export type OrbitalState =
-  | "ATTIVO"
-  | "IN_CROCIERA"
-  | "IN_DERIVA"
-  | "GHIACCIATO"
-  | "RIAVVICINAMENTO";
+  "ATTIVO" | "IN_CROCIERA" | "IN_DERIVA" | "GHIACCIATO" | "RIAVVICINAMENTO";
 export type CaptureSource =
-  | "text"
-  | "voice"
-  | "screenshot"
-  | "camera"
-  | "clipboard"
-  | "link"
-  | "share";
+  "text" | "voice" | "screenshot" | "camera" | "clipboard" | "link" | "share";
 export type NoteSource = "capture" | "apple_notes" | "manual" | "paste";
 export type IntentUrgency = "oggi" | "settimana" | "indefinito";
 export type IntentStatus = "open" | "done" | "archived";
 export type SurfaceLayer = "oggi" | "settimana" | "mente";
 export type ImportSource = "apple_notes_enex" | "html" | "txt" | "paste";
 export type ImportStatus =
-  | "pending"
-  | "parsing"
-  | "clustering"
-  | "review"
-  | "done"
-  | "error";
+  "pending" | "parsing" | "clustering" | "review" | "done" | "error";
 
 export interface Planet {
   id: string;
@@ -86,12 +67,7 @@ export interface PlanetGenome {
   visual_dna: {
     palette: PlanetPalette;
     planet_type:
-      | "rocky"
-      | "gaseous"
-      | "aquatic"
-      | "desert"
-      | "arctic"
-      | "volcanic";
+      "rocky" | "gaseous" | "aquatic" | "desert" | "arctic" | "volcanic";
     surface_features: string[];
     atmosphere_color: string;
     ring_system: boolean;
@@ -217,12 +193,7 @@ export interface ParsedNote {
 }
 
 export type PlanetType =
-  | "rocky"
-  | "gaseous"
-  | "aquatic"
-  | "desert"
-  | "arctic"
-  | "volcanic";
+  "rocky" | "gaseous" | "aquatic" | "desert" | "arctic" | "volcanic";
 
 export type PlanetAnimationStyle =
   | "slow_rotation"

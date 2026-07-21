@@ -34,5 +34,7 @@ export async function processEvolutionJob(
   const anchorUrl = sprites[job.from_stage]?.anchor_url;
 
   await generateStageSprite(genome, job.to_stage, anchorUrl);
-  console.log(`[Evolution] ${genome.name}: ${job.from_stage} → ${job.to_stage}`);
+  console.log(
+    `[Evolution] ${genome.name}: ${job.from_stage} → ${job.to_stage}`,
+  );
 }

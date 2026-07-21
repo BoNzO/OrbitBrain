@@ -6,7 +6,9 @@ import { dirname, join } from "path";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 let db: Database.Database | null = null;
 
-export function initDb(path: string = process.env.DATABASE_PATH ?? "./mirror.db"): void {
+export function initDb(
+  path: string = process.env.DATABASE_PATH ?? "./mirror.db",
+): void {
   db = new Database(path);
   db.pragma("journal_mode = WAL");
   db.pragma("foreign_keys = ON");

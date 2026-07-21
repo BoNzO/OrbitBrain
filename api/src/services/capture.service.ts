@@ -39,7 +39,12 @@ export async function processCapture(
       INSERT INTO captures (id, raw_text, source, clarification_asked, clarification_text)
       VALUES (?, ?, ?, 1, ?)
     `,
-    ).run(captureId, input.rawText, input.source, interpretation.clarification_question ?? null);
+    ).run(
+      captureId,
+      input.rawText,
+      input.source,
+      interpretation.clarification_question ?? null,
+    );
     const capture = db
       .prepare("SELECT * FROM captures WHERE id = ?")
       .get(captureId) as Capture;

@@ -157,10 +157,7 @@ export function getImportSession(id: string): ImportSession | null {
   } as ImportSession;
 }
 
-export function addParsedNotes(
-  sessionId: string,
-  notes: ParsedNote[],
-): void {
+export function addParsedNotes(sessionId: string, notes: ParsedNote[]): void {
   const db = getDb();
   const insert = db.prepare(`
     INSERT INTO notes (id, text, title, source, import_session_id, original_date, original_tags)

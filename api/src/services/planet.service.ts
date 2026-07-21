@@ -101,7 +101,9 @@ export function findBestPlanetMatch(
 ): Planet | null {
   if (planets.length === 0) return null;
   const lower = hint.toLowerCase();
-  return planets.find((p) => p.name.toLowerCase().includes(lower)) ?? planets[0];
+  return (
+    planets.find((p) => p.name.toLowerCase().includes(lower)) ?? planets[0]
+  );
 }
 
 export function confirmPlanet(planetId: string): void {

@@ -54,7 +54,10 @@ describe("MIRROR v3 Integration", () => {
     const planetsRes = await app.inject({ method: "GET", url: "/planets" });
     expect(planetsRes.json().length).toBeGreaterThan(0);
 
-    const surfaceRes = await app.inject({ method: "GET", url: "/surface/today" });
+    const surfaceRes = await app.inject({
+      method: "GET",
+      url: "/surface/today",
+    });
     expect(surfaceRes.statusCode).toBe(200);
     expect(surfaceRes.json().slots.length).toBeLessThanOrEqual(9);
   });
