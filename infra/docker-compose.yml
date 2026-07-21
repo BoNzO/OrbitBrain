@@ -20,7 +20,7 @@ services:
       - NODE_ENV=production
       - DATABASE_PATH=/data/mirror.db
       - REDIS_URL=redis://redis:6379
-      - PORT=3001
+      - PORT=3721
     env_file:
       - ../.env.production
     volumes:
