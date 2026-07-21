@@ -2,7 +2,7 @@ import { randomUUID } from "crypto";
 import { getDb } from "../db/client.js";
 import type { Planet, PlanetStage } from "../types.js";
 import { STAGE_THRESHOLDS } from "../types.js";
-import { evolutionQueue } from "../queues/queue.client.js";
+import { getEvolutionQueue } from "../queues/queue.client.js";
 
 function rowToPlanet(row: Record<string, unknown>): Planet {
   return {
@@ -117,7 +117,7 @@ export function confirmPlanet(planetId: string): void {
 export async function checkAndQueueEvolution(planet: Planet): Promise<Planet> {
   const evolved = checkEvolution(planet);
   if (evolved.stage !== planet.stage) {
-    await evolutionQueue.add(
+    await getEvolutionQueue().add(
       "evolve",
       {
         planet_id: planet.id,
