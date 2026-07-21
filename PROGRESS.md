@@ -10,7 +10,7 @@
 Fase 0      [x] Governance alignment (pnpm workspaces, docs committed, AGENTS.md)
 Piano 1 v3  [x] Core Backend
 Piano 2 v3  [x] Planet Generator
-Piano 3 v3  [ ] Frontend PWA
+Piano 3 v3  [x] Frontend PWA
 Piano 4 v3  [ ] Motore Semantico
 Piano 5A v3 [ ] Schermate Mancanti
 Piano 5B    [ ] Gesture Avanzate
@@ -192,4 +192,12 @@ Queste deviazioni sono state applicate rispetto a quanto scritto nei piani. Non 
 | 2026-07-20 | Piano 2 | Task 7 — Image Service orchestrator | d31df4a     |
 | 2026-07-20 | Piano 2 | Task 8 — BullMQ Evolution Queue     | e9d2e13     |
 | 2026-07-20 | Piano 2 | Task 9 — Script Planet Library      | 22c270e     |
-| 2026-07-20 | Piano 2 | Merge feat/plan-2-planets-v3 → main | 1b4d5c7     |
+| 2026-07-20 | Piano 3 | Task 1 — Setup + design system | 730d442 |
+| 2026-07-20 | Piano 3 | Task 2 — Tipi, API client, NavBar | 43d5eef |
+| 2026-07-20 | Piano 3 | Task 3 — PlanetCanvas + animator | f0e6cfd |
+| 2026-07-20 | Piano 3 | Task 4 — Cold Start | f702eec |
+| 2026-07-20 | Piano 3 | Task 5 — Sistema Solare | 918dff2 |
+| 2026-07-20 | Piano 3 | Task 6 — Import Page | c5e2cb3 |
+| 2026-07-20 | Piano 3 | Task 7 — Capture, Surface, Daily Surface | 7bb9c73 |
+| 2026-07-20 | Piano 3 | Task 8 — Build + PWA | dd97624 |
+| 2026-07-20 | Piano 3 | Merge feat/plan-3-frontend-v3 → main | 8315340 |
