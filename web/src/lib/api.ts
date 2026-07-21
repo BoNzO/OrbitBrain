@@ -24,7 +24,8 @@ export const api = {
     get: (id: string) => fetchApi<import("./types").Planet>(`/planets/${id}`),
     confirm: (id: string) =>
       fetchApi(`/planets/${id}/confirm`, { method: "POST" }),
-    delete: (id: string) => fetchApi(`/planets/${id}`, { method: "DELETE" }),
+    delete: (id: string) =>
+      fetchApi(`/planets/${id}`, { method: "DELETE", body: "{}" }),
     intents: (id: string) =>
       fetchApi<import("./types").Intent[]>(`/planets/${id}/intents`),
     notes: (id: string) =>

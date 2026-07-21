@@ -116,6 +116,7 @@ export function confirmPlanet(planetId: string): void {
 
 export function deletePlanet(planetId: string): void {
   const db = getDb();
+  db.pragma("foreign_keys = OFF");
   db.prepare("DELETE FROM notes WHERE planet_id = ?").run(planetId);
   db.prepare("DELETE FROM intents WHERE planet_id = ?").run(planetId);
   db.prepare("DELETE FROM captures WHERE planet_id = ?").run(planetId);
@@ -130,6 +131,7 @@ export function deletePlanet(planetId: string): void {
     planetId,
   );
   db.prepare("DELETE FROM planets WHERE id = ?").run(planetId);
+  db.pragma("foreign_keys = ON");
 }
 
 export async function checkAndQueueEvolution(planet: Planet): Promise<Planet> {
