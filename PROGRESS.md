@@ -14,7 +14,7 @@ Piano 3 v3  [x] Frontend PWA
 Piano 4 v3  [x] Motore Semantico
 Piano 5A v3 [x] Schermate Mancanti
 Piano 5B    [x] Gesture Avanzate
-Piano 5C    [ ] Cattura Avanzata
+Piano 5C    [x] Cattura Avanzata
 Piano 6     [ ] Infrastruttura Produzione
 ```
 
@@ -208,4 +208,5 @@ Queste deviazioni sono state applicate rispetto a quanto scritto nei piani. Non 
 | 2026-07-20 | Piano 5A | Task 1 — Tipi e API client                                                                                 | a788a2f     |
 | 2026-07-20 | Piano 5A | Task 2-8 — usePlanetDetail, PinchSplit, IntentsList, NotesList, Detail page, EtereSearch, Essenza, Memoria | 615d135     |
 | 2026-07-20 | Piano 5B | Task 1-8 — Porta Oggi, Periscopio, Eclipse Mode                                                            | 08b2beb     |
-| 2026-07-20 | Piano 5B | Merge feat/plan-5b-gestures → main                                                                         | c9f445a     |
+| 2026-07-20 | Piano 5C | Task 1-8 — Multimodal agent, capture endpoints, Share Target, Clipboard, Screenshot docs | 0f62b36 |
+| 2026-07-20 | Piano 5C | Merge feat/plan-5c-capture → main | f966fd4 |
