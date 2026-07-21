@@ -8,7 +8,7 @@
 
 ```
 Fase 0      [x] Governance alignment (pnpm workspaces, docs committed, AGENTS.md)
-Piano 1 v3  [ ] Core Backend
+Piano 1 v3  [x] Core Backend
 Piano 2 v3  [ ] Planet Generator
 Piano 3 v3  [ ] Frontend PWA
 Piano 4 v3  [ ] Motore Semantico
@@ -173,4 +173,14 @@ Queste deviazioni sono state applicate rispetto a quanto scritto nei piani. Non 
 
 | Data | Piano | Task | Commit hash |
 | ---- | ----- | ---- | ----------- |
-|      |       |      |             |
+| 2026-07-20 | Piano 1 | Task 1 — Setup progetto | 89fdca8 |
+| 2026-07-20 | Piano 1 | Task 2 — Database schema | 04e91b5 |
+| 2026-07-20 | Piano 1 | Task 3 — Config e tipi | 86859d0 |
+| 2026-07-20 | Piano 1 | Task 4 — Interpretation Agent | 8748185 |
+| 2026-07-20 | Piano 1 | Task 5 — Planet Service | 3a06080 |
+| 2026-07-20 | Piano 1 | Task 6 — Import Service | 1ccb016 |
+| 2026-07-20 | Piano 1 | Task 7 — Capture Service | 027f500 |
+| 2026-07-20 | Piano 1 | Task 8 — Surface Service | 39e2f32 |
+| 2026-07-20 | Piano 1 | Task 9 — Routes e Server | 8ac3b7b |
+| 2026-07-20 | Piano 1 | Task 10 — Test integrazione E2E | 517b7fe |
+| 2026-07-20 | Piano 1 | Merge feat/plan-1-backend → main | 86562bd |
