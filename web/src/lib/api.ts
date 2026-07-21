@@ -1,0 +1,107 @@
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
+
+async function fetchApi<T>(path: string, options?: RequestInit): Promise<T> {
+  const token = await (window as any).Clerk?.session?.getToken();
+  const res = await fetch(`${BASE_URL}${path}`, {
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    ...options,
+  });
+  if (res.status === 401) {
+    window.location.href = "/sign-in";
+    throw new Error("Unauthorized");
+  }
+  if (!res.ok) throw new Error(`API error: ${res.status}`);
+  return res.json();
+}
+
+export const api = {
+  planets: {
+    list: () => fetchApi<import("./types").Planet[]>("/planets"),
+    proposed: () => fetchApi<import("./types").Planet[]>("/planets/proposed"),
+    get: (id: string) => fetchApi<import("./types").Planet>(`/planets/${id}`),
+    confirm: (id: string) =>
+      fetchApi(`/planets/${id}/confirm`, { method: "POST" }),
+    intents: (id: string) =>
+      fetchApi<import("./types").Intent[]>(`/planets/${id}/intents`),
+    notes: (id: string) =>
+      fetchApi<import("./types").Note[]>(`/planets/${id}/notes`),
+    moveIntent: (planetId: string, intentId: string, targetPlanetId: string) =>
+      fetchApi(`/planets/${planetId}/intents/${intentId}/move`, {
+        method: "PATCH",
+        body: JSON.stringify({ planet_id: targetPlanetId }),
+      }),
+    portaOggi: (id: string) =>
+      fetchApi(`/planets/${id}/porta-oggi`, { method: "POST" }),
+  },
+  surface: {
+    today: () => fetchApi<import("./types").DailySurface>("/surface/today"),
+    generate: () =>
+      fetchApi<import("./types").DailySurface>("/surface/generate", {
+        method: "POST",
+      }),
+    snooze: (intentId: string) =>
+      fetchApi(`/surface/intents/${intentId}/snooze`, { method: "POST" }),
+    complete: (intentId: string) =>
+      fetchApi(`/surface/intents/${intentId}/complete`, { method: "POST" }),
+    feedback: (surfaceId: string, feedback: string) =>
+      fetchApi(`/surface/${surfaceId}/feedback`, {
+        method: "POST",
+        body: JSON.stringify({ feedback }),
+      }),
+  },
+  captures: {
+    create: (data: { rawText: string; source: string }) =>
+      fetchApi("/captures", {
+        method: "POST",
+        body: JSON.stringify(data),
+      }),
+    createFromUrl: (url: string, title?: string) =>
+      fetchApi("/captures/url", {
+        method: "POST",
+        body: JSON.stringify({ url, title }),
+      }),
+    createFromImage: (data: {
+      imageBase64: string;
+      mimeType: string;
+      source: string;
+    }) =>
+      fetchApi("/captures/image", {
+        method: "POST",
+        body: JSON.stringify(data),
+      }),
+  },
+  import: {
+    start: (content: string, source: string) =>
+      fetchApi<{ session_id: string; total_notes: number }>("/import", {
+        method: "POST",
+        body: JSON.stringify({ content, source }),
+      }),
+    status: (id: string) =>
+      fetchApi<import("./types").ImportSession>(`/import/${id}`),
+    confirm: (id: string, confirmed: string[], rejected: string[]) =>
+      fetchApi(`/import/${id}/confirm`, {
+        method: "POST",
+        body: JSON.stringify({
+          confirmed_planet_ids: confirmed,
+          rejected_planet_ids: rejected,
+        }),
+      }),
+  },
+  etere: {
+    search: (query: string, options?: { limit?: number; planet_id?: string }) =>
+      fetchApi<{
+        results: import("./types").EtereSearchResult[];
+        count: number;
+      }>("/etere/search", {
+        method: "POST",
+        body: JSON.stringify({
+          query,
+          limit: options?.limit ?? 10,
+          planet_id: options?.planet_id,
+        }),
+      }),
+  },
+};
