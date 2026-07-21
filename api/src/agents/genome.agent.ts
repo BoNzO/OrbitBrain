@@ -1,16 +1,11 @@
-import OpenAI from "openai";
 import { config } from "../config.js";
+import { getClient } from "./client.js";
 import type {
   PlanetGenome,
   PlanetType,
   PlanetAnimationStyle,
   PlanetStage,
 } from "../types.js";
-
-const client = new OpenAI({
-  apiKey: config.opencode.apiKey,
-  baseURL: config.opencode.baseUrl,
-});
 
 const ANIMATION_MAP: Record<PlanetType, PlanetAnimationStyle> = {
   gaseous: "atmospheric_pulse",
@@ -116,7 +111,7 @@ export async function generatePlanetGenome(
 ): Promise<PlanetGenome> {
   const corpus = notes.slice(0, 50).join("\n").slice(0, 4000);
 
-  const response = await client.chat.completions.create({
+  const response = await getClient().chat.completions.create({
     model: config.opencode.model,
     messages: [
       { role: "system", content: SYSTEM_PROMPT },

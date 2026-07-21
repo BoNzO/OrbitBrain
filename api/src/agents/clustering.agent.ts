@@ -1,11 +1,6 @@
-import OpenAI from "openai";
 import { config } from "../config.js";
+import { getClient } from "./client.js";
 import type { ClusterResult } from "../types.js";
-
-const client = new OpenAI({
-  apiKey: config.opencode.apiKey,
-  baseURL: config.opencode.baseUrl,
-});
 
 const CLUSTER_PROMPT = `Sei un analista cognitivo. Analizzi un corpus di note e identifichi i temi emergenti.
 
@@ -73,7 +68,7 @@ export async function clusterNotes(
     .map((n) => `[${n.id}] ${n.text.slice(0, 200)}`)
     .join("\n");
 
-  const response = await client.chat.completions.create({
+  const response = await getClient().chat.completions.create({
     model: config.opencode.model,
     messages: [
       { role: "system", content: CLUSTER_PROMPT },
@@ -100,7 +95,7 @@ export async function detectMergeCandidate(
   const sampleA = planetA.notes.slice(0, 10).join("\n");
   const sampleB = planetB.notes.slice(0, 10).join("\n");
 
-  const response = await client.chat.completions.create({
+  const response = await getClient().chat.completions.create({
     model: config.opencode.model,
     messages: [
       { role: "system", content: MERGE_PROMPT },
@@ -137,7 +132,7 @@ export async function detectSplitCandidate(planet: {
     .map((n) => `[${n.id}] ${n.text.slice(0, 150)}`)
     .join("\n");
 
-  const response = await client.chat.completions.create({
+  const response = await getClient().chat.completions.create({
     model: config.opencode.model,
     messages: [
       { role: "system", content: SPLIT_PROMPT },

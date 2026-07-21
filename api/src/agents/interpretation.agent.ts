@@ -1,11 +1,6 @@
-import OpenAI from "openai";
 import { config } from "../config.js";
+import { getClient } from "./client.js";
 import type { InterpretationResult, IntentUrgency } from "../types.js";
-
-const client = new OpenAI({
-  apiKey: config.opencode.apiKey,
-  baseURL: config.opencode.baseUrl,
-});
 
 const SYSTEM_PROMPT = `Sei il motore cognitivo di MIRROR, un'app per persone con ADHD.
 Interpreta i pensieri dell'utente. Rispondi SOLO con JSON valido:
@@ -31,7 +26,7 @@ export async function interpretCapture(
       ? `\nPianeti esistenti: ${existingPlanetNames.join(", ")}`
       : "";
 
-  const response = await client.chat.completions.create({
+  const response = await getClient().chat.completions.create({
     model: config.opencode.model,
     messages: [
       { role: "system", content: SYSTEM_PROMPT },

@@ -1,10 +1,5 @@
-import OpenAI from "openai";
 import { config } from "../config.js";
-
-const client = new OpenAI({
-  apiKey: config.opencode.apiKey,
-  baseURL: config.opencode.baseUrl,
-});
+import { getClient } from "./client.js";
 
 export interface MultimodalResult {
   has_structured_content: boolean;
@@ -75,7 +70,7 @@ export async function analyzeImage(
   mimeType: string,
 ): Promise<MultimodalResult> {
   try {
-    const response = await client.chat.completions.create({
+    const response = await getClient().chat.completions.create({
       model: config.opencode.model,
       messages: [
         {
@@ -139,7 +134,7 @@ export async function analyzeUrl(
       .trim()
       .slice(0, 3000);
 
-    const response = await client.chat.completions.create({
+    const response = await getClient().chat.completions.create({
       model: config.opencode.model,
       messages: [
         { role: "system", content: URL_SYSTEM_PROMPT },

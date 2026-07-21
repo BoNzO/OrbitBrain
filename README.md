@@ -1,4 +1,4 @@
-# OrbitBrain
+# OrbitBrain / MIRROR v3
 
 > Web app → mobile app (Expo/React Native)
 
@@ -6,24 +6,37 @@
 
 - Node 22 (usa `.nvmrc`)
 - pnpm
-- Git + GitHub CLI (`gh auth login`)
-- no-mistakes (`curl -fsSL https://raw.githubusercontent.com/kunchenguid/no-mistakes/main/docs/install.sh | sh`)
+- Docker (opzionale, per Redis)
 
 ## Setup
 
 ```bash
 pnpm install
+cp api/.env.example api/.env        # Inserisci OPENCODE_API_KEY (da opencode.ai)
+cp web/.env.local.example web/.env.local  # NEXT_PUBLIC_API_URL già pronto
 ```
+
+## Avvio sviluppo locale
+
+```bash
+pnpm dev          # api :3001 + web :3000 in parallelo
+```
+
+### Opzionale: Redis (per evolution queue, BullMQ)
+
+```bash
+docker run -d -p 6379:6379 redis:alpine
+```
+
+**Nota:** senza `OPENCODE_API_KEY` in `api/.env` l'app si avvia ma le funzionalità LLM (capture, genome, clustering, ragionatore) falliscono. La chiave si ottiene su [opencode.ai](https://opencode.ai).
 
 ## Comandi
 
 ```bash
-pnpm lint          # ESLint
-pnpm format        # Prettier write
-pnpm format:check  # Prettier check
-pnpm typecheck     # tsc --noEmit
-pnpm test          # Vitest (dalla fase 2 in poi)
-pnpm check         # lint + format:check + typecheck
+pnpm dev          # api :3001 + web :3000 in parallelo
+pnpm test         # Test ricorsivi (api + web)
+pnpm format       # Prettier write
+pnpm format:check # Prettier check
 ```
 
 ## Workflow

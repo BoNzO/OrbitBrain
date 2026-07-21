@@ -1,15 +1,10 @@
-import OpenAI from "openai";
 import { config } from "../config.js";
-
-const client = new OpenAI({
-  apiKey: config.opencode.apiKey,
-  baseURL: config.opencode.baseUrl,
-});
+import { getClient } from "./client.js";
 
 export async function generateEmbedding(
   text: string,
 ): Promise<{ values: number[]; model: string; dimensions: number }> {
-  const response = await client.embeddings.create({
+  const response = await getClient().embeddings.create({
     model: "text-embedding-3-small",
     input: text,
   });

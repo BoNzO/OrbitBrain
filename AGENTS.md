@@ -180,7 +180,7 @@ Un task è **fatto** quando:
 ## 8. Comandi
 
 ```bash
-pnpm dev                # Avvia dev server (api)
+pnpm dev                # Avvia api + web in parallelo
 pnpm test               # Test ricorsivi (api + web)
 pnpm --filter api test  # Solo backend
 pnpm --filter web test  # Solo frontend
