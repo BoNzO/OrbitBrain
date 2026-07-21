@@ -22,11 +22,10 @@ export function getEvolutionQueue(): Queue<PlanetEvolutionJob> {
 export function createEvolutionWorker(
   processor: (job: { data: PlanetEvolutionJob }) => Promise<void>,
 ): Worker {
-  const worker = new Worker<PlanetEvolutionJob>(
-    "planet-evolution",
-    processor,
-    { connection, concurrency: 1 },
-  );
+  const worker = new Worker<PlanetEvolutionJob>("planet-evolution", processor, {
+    connection,
+    concurrency: 1,
+  });
   worker.on("error", () => {});
   return worker;
 }

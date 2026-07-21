@@ -114,6 +114,24 @@ export function confirmPlanet(planetId: string): void {
     .run(planetId);
 }
 
+export function deletePlanet(planetId: string): void {
+  const db = getDb();
+  db.prepare("DELETE FROM notes WHERE planet_id = ?").run(planetId);
+  db.prepare("DELETE FROM intents WHERE planet_id = ?").run(planetId);
+  db.prepare("DELETE FROM captures WHERE planet_id = ?").run(planetId);
+  db.prepare("DELETE FROM porta_oggi_history WHERE planet_id = ?").run(
+    planetId,
+  );
+  db.prepare("DELETE FROM energy_events WHERE planet_id = ?").run(planetId);
+  db.prepare(
+    "DELETE FROM planet_merge_proposals WHERE planet_a_id = ? OR planet_b_id = ?",
+  ).run(planetId, planetId);
+  db.prepare("DELETE FROM planet_split_proposals WHERE planet_id = ?").run(
+    planetId,
+  );
+  db.prepare("DELETE FROM planets WHERE id = ?").run(planetId);
+}
+
 export async function checkAndQueueEvolution(planet: Planet): Promise<Planet> {
   const evolved = checkEvolution(planet);
   if (evolved.stage !== planet.stage) {

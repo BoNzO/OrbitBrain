@@ -3,6 +3,7 @@ import {
   getAllPlanets,
   getPlanetById,
   confirmPlanet,
+  deletePlanet,
 } from "../services/planet.service.js";
 import { portaOggi } from "../services/surface.service.js";
 import { getDb } from "../db/client.js";
@@ -15,6 +16,10 @@ export async function planetsRoutes(app: FastifyInstance) {
   app.get<{ Params: { id: string } }>("/planets/:id", async (req, reply) => {
     const p = getPlanetById(req.params.id);
     return p ? reply.send(p) : reply.status(404).send({ error: "Not found" });
+  });
+  app.delete<{ Params: { id: string } }>("/planets/:id", async (req, reply) => {
+    deletePlanet(req.params.id);
+    return reply.send({ success: true });
   });
   app.post<{ Params: { id: string } }>(
     "/planets/:id/confirm",

@@ -68,6 +68,20 @@ export default function PlanetDetailPage() {
           ← sistema solare
         </button>
 
+        <button
+          onClick={async () => {
+            if (!wantDelete) {
+              setWantDelete(true);
+              return;
+            }
+            await api.planets.delete(id);
+            router.push("/solar-system");
+          }}
+          className="self-end text-blue-800 text-xs font-body hover:text-red-500 transition-colors -mt-8"
+        >
+          {wantDelete ? "conferma eliminazione" : "elimina"}
+        </button>
+
         <PlanetCanvas planet={planet} size={160} scale={2.5} />
 
         <div className="text-center">
