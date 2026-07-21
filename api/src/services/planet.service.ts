@@ -1,0 +1,112 @@
+import { randomUUID } from "crypto";
+import { getDb } from "../db/client.js";
+import type { Planet, PlanetStage } from "../types.js";
+import { STAGE_THRESHOLDS } from "../types.js";
+
+function rowToPlanet(row: Record<string, unknown>): Planet {
+  return {
+    ...(row as Omit<
+      Planet,
+      "color_palette" | "genome" | "stage_sprites" | "confirmed"
+    >),
+    color_palette: row.color_palette
+      ? JSON.parse(row.color_palette as string)
+      : null,
+    genome: row.genome ? JSON.parse(row.genome as string) : null,
+    stage_sprites: JSON.parse((row.stage_sprites as string) ?? "{}"),
+    confirmed: Boolean(row.confirmed),
+  } as Planet;
+}
+
+export function createPlanet(name: string, confirmed = false): Planet {
+  const db = getDb();
+  const id = randomUUID();
+  db.prepare(
+    `
+    INSERT INTO planets (id, name, stage, orbital_distance, mass, confirmed)
+    VALUES (?, ?, 'NEBULOSA', 1.0, 0, ?)
+  `,
+  ).run(id, name, confirmed ? 1 : 0);
+  return getPlanetById(id)!;
+}
+
+export function getPlanetById(id: string): Planet | null {
+  const row = getDb().prepare("SELECT * FROM planets WHERE id = ?").get(id);
+  return row ? rowToPlanet(row as Record<string, unknown>) : null;
+}
+
+export function getAllPlanets(confirmedOnly = true): Planet[] {
+  const sql = confirmedOnly
+    ? "SELECT * FROM planets WHERE confirmed = 1 ORDER BY orbital_distance ASC"
+    : "SELECT * FROM planets ORDER BY orbital_distance ASC";
+  return getDb()
+    .prepare(sql)
+    .all()
+    .map((r) => rowToPlanet(r as Record<string, unknown>));
+}
+
+export function checkEvolution(planet: Planet): Planet {
+  const db = getDb();
+  const stages = Object.entries(STAGE_THRESHOLDS) as [PlanetStage, number][];
+  let newStage = planet.stage;
+
+  for (const [stage, threshold] of [...stages].reverse()) {
+    if (planet.mass >= threshold) {
+      newStage = stage;
+      break;
+    }
+  }
+
+  if (newStage === planet.stage) return planet;
+
+  db.prepare(
+    `UPDATE planets SET stage = ?, updated_at = datetime('now') WHERE id = ?`,
+  ).run(newStage, planet.id);
+  return { ...planet, stage: newStage };
+}
+
+export function updateOrbitalDistance(planet: Planet): Planet {
+  if (!planet.last_note_at) return planet;
+  const db = getDb();
+
+  const daysSince =
+    (Date.now() - new Date(planet.last_note_at).getTime()) /
+    (1000 * 60 * 60 * 24);
+  const distance = Math.min(1, daysSince / 30);
+
+  db.prepare(
+    `UPDATE planets SET orbital_distance = ?, updated_at = datetime('now') WHERE id = ?`,
+  ).run(distance, planet.id);
+  return { ...planet, orbital_distance: distance };
+}
+
+export function incrementPlanetMass(planetId: string, amount = 1): void {
+  const db = getDb();
+  db.prepare(
+    `
+    UPDATE planets
+    SET mass = mass + ?,
+        last_note_at = datetime('now'),
+        orbital_distance = 0,
+        updated_at = datetime('now')
+    WHERE id = ?
+  `,
+  ).run(amount, planetId);
+}
+
+export function findBestPlanetMatch(
+  hint: string,
+  planets: Planet[],
+): Planet | null {
+  if (planets.length === 0) return null;
+  const lower = hint.toLowerCase();
+  return planets.find((p) => p.name.toLowerCase().includes(lower)) ?? planets[0];
+}
+
+export function confirmPlanet(planetId: string): void {
+  getDb()
+    .prepare(
+      `UPDATE planets SET confirmed = 1, updated_at = datetime('now') WHERE id = ?`,
+    )
+    .run(planetId);
+}

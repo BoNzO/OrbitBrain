@@ -1,0 +1,27 @@
+import Fastify from "fastify";
+import cors from "@fastify/cors";
+import "dotenv/config";
+import { initDb } from "./db/client.js";
+import { config } from "./config.js";
+import { capturesRoutes } from "./routes/captures.js";
+import { planetsRoutes } from "./routes/planets.js";
+import { surfaceRoutes } from "./routes/surface.js";
+import { importRoutes } from "./routes/import.js";
+
+const app = Fastify({ logger: true });
+await app.register(cors, { origin: true });
+await app.register(capturesRoutes);
+await app.register(planetsRoutes);
+await app.register(surfaceRoutes);
+await app.register(importRoutes);
+app.get("/health", async () => ({ status: "ok", version: "0.1.0" }));
+
+initDb(config.db.path);
+
+try {
+  await app.listen({ port: config.port, host: "0.0.0.0" });
+  console.log(`MIRROR API on port ${config.port}`);
+} catch (err) {
+  app.log.error(err);
+  process.exit(1);
+}
