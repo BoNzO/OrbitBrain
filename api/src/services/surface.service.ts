@@ -182,3 +182,19 @@ export function portaOggi(planetId: string): boolean {
   ).run(randomUUID(), planetId);
   return true;
 }
+
+export function shouldAutoSurfacePlanet(planetId: string): boolean {
+  const db = getDb();
+  const sevenDaysAgo = new Date(
+    Date.now() - 7 * 24 * 60 * 60 * 1000,
+  ).toISOString();
+
+  const recentOverrides = db
+    .prepare(
+      `SELECT COUNT(*) as n FROM porta_oggi_history
+    WHERE planet_id = ? AND created_at >= ?`,
+    )
+    .get(planetId, sevenDaysAgo) as { n: number };
+
+  return recentOverrides.n >= 3;
+}
