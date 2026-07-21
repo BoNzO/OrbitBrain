@@ -171,33 +171,33 @@ Queste deviazioni sono state applicate rispetto a quanto scritto nei piani. Non 
 
 ## Log sessioni
 
-| Data       | Piano   | Task                                | Commit hash |
-| ---------- | ------- | ----------------------------------- | ----------- |
-| 2026-07-20 | Piano 1 | Task 1 — Setup progetto             | 89fdca8     |
-| 2026-07-20 | Piano 1 | Task 2 — Database schema            | 04e91b5     |
-| 2026-07-20 | Piano 1 | Task 3 — Config e tipi              | 86859d0     |
-| 2026-07-20 | Piano 1 | Task 4 — Interpretation Agent       | 8748185     |
-| 2026-07-20 | Piano 1 | Task 5 — Planet Service             | 3a06080     |
-| 2026-07-20 | Piano 1 | Task 6 — Import Service             | 1ccb016     |
-| 2026-07-20 | Piano 1 | Task 7 — Capture Service            | 027f500     |
-| 2026-07-20 | Piano 1 | Task 8 — Surface Service            | 39e2f32     |
-| 2026-07-20 | Piano 1 | Task 9 — Routes e Server            | 8ac3b7b     |
-| 2026-07-20 | Piano 1 | Task 10 — Test integrazione E2E     | 517b7fe     |
-| 2026-07-20 | Piano 2 | Task 1 — Dipendenze e migrazione    | 821d54f     |
-| 2026-07-20 | Piano 2 | Task 2 — Tipi aggiuntivi            | fed0395     |
-| 2026-07-20 | Piano 2 | Task 3 — Genome Agent               | 2dc85a8     |
-| 2026-07-20 | Piano 2 | Task 4 — Image Agent                | 710a543     |
-| 2026-07-20 | Piano 2 | Task 5 — Sprite Service             | 6080448     |
-| 2026-07-20 | Piano 2 | Task 6 — Storage Service            | abb27b6     |
-| 2026-07-20 | Piano 2 | Task 7 — Image Service orchestrator | d31df4a     |
-| 2026-07-20 | Piano 2 | Task 8 — BullMQ Evolution Queue     | e9d2e13     |
-| 2026-07-20 | Piano 2 | Task 9 — Script Planet Library      | 22c270e     |
-| 2026-07-20 | Piano 3 | Task 1 — Setup + design system | 730d442 |
-| 2026-07-20 | Piano 3 | Task 2 — Tipi, API client, NavBar | 43d5eef |
-| 2026-07-20 | Piano 3 | Task 3 — PlanetCanvas + animator | f0e6cfd |
-| 2026-07-20 | Piano 3 | Task 4 — Cold Start | f702eec |
-| 2026-07-20 | Piano 3 | Task 5 — Sistema Solare | 918dff2 |
-| 2026-07-20 | Piano 3 | Task 6 — Import Page | c5e2cb3 |
-| 2026-07-20 | Piano 3 | Task 7 — Capture, Surface, Daily Surface | 7bb9c73 |
-| 2026-07-20 | Piano 3 | Task 8 — Build + PWA | dd97624 |
-| 2026-07-20 | Piano 3 | Merge feat/plan-3-frontend-v3 → main | 8315340 |
+| Data       | Piano   | Task                                     | Commit hash |
+| ---------- | ------- | ---------------------------------------- | ----------- |
+| 2026-07-20 | Piano 1 | Task 1 — Setup progetto                  | 89fdca8     |
+| 2026-07-20 | Piano 1 | Task 2 — Database schema                 | 04e91b5     |
+| 2026-07-20 | Piano 1 | Task 3 — Config e tipi                   | 86859d0     |
+| 2026-07-20 | Piano 1 | Task 4 — Interpretation Agent            | 8748185     |
+| 2026-07-20 | Piano 1 | Task 5 — Planet Service                  | 3a06080     |
+| 2026-07-20 | Piano 1 | Task 6 — Import Service                  | 1ccb016     |
+| 2026-07-20 | Piano 1 | Task 7 — Capture Service                 | 027f500     |
+| 2026-07-20 | Piano 1 | Task 8 — Surface Service                 | 39e2f32     |
+| 2026-07-20 | Piano 1 | Task 9 — Routes e Server                 | 8ac3b7b     |
+| 2026-07-20 | Piano 1 | Task 10 — Test integrazione E2E          | 517b7fe     |
+| 2026-07-20 | Piano 2 | Task 1 — Dipendenze e migrazione         | 821d54f     |
+| 2026-07-20 | Piano 2 | Task 2 — Tipi aggiuntivi                 | fed0395     |
+| 2026-07-20 | Piano 2 | Task 3 — Genome Agent                    | 2dc85a8     |
+| 2026-07-20 | Piano 2 | Task 4 — Image Agent                     | 710a543     |
+| 2026-07-20 | Piano 2 | Task 5 — Sprite Service                  | 6080448     |
+| 2026-07-20 | Piano 2 | Task 6 — Storage Service                 | abb27b6     |
+| 2026-07-20 | Piano 2 | Task 7 — Image Service orchestrator      | d31df4a     |
+| 2026-07-20 | Piano 2 | Task 8 — BullMQ Evolution Queue          | e9d2e13     |
+| 2026-07-20 | Piano 2 | Task 9 — Script Planet Library           | 22c270e     |
+| 2026-07-20 | Piano 3 | Task 1 — Setup + design system           | 730d442     |
+| 2026-07-20 | Piano 3 | Task 2 — Tipi, API client, NavBar        | 43d5eef     |
+| 2026-07-20 | Piano 3 | Task 3 — PlanetCanvas + animator         | f0e6cfd     |
+| 2026-07-20 | Piano 3 | Task 4 — Cold Start                      | f702eec     |
+| 2026-07-20 | Piano 3 | Task 5 — Sistema Solare                  | 918dff2     |
+| 2026-07-20 | Piano 3 | Task 6 — Import Page                     | c5e2cb3     |
+| 2026-07-20 | Piano 3 | Task 7 — Capture, Surface, Daily Surface | 7bb9c73     |
+| 2026-07-20 | Piano 3 | Task 8 — Build + PWA                     | dd97624     |
+| 2026-07-20 | Piano 3 | Merge feat/plan-3-frontend-v3 → main     | 8315340     |

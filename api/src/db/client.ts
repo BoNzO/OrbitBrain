@@ -26,6 +26,15 @@ export function initDb(
   } catch {
     /* colonne già esistenti */
   }
+  try {
+    const schema003 = readFileSync(
+      join(__dirname, "migrations/003_semantic_engine.sql"),
+      "utf-8",
+    );
+    db.exec(schema003);
+  } catch {
+    /* colonne già esistenti */
+  }
 }
 
 export function getDb(): Database.Database {

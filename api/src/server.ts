@@ -7,8 +7,10 @@ import { capturesRoutes } from "./routes/captures.js";
 import { planetsRoutes } from "./routes/planets.js";
 import { surfaceRoutes } from "./routes/surface.js";
 import { importRoutes } from "./routes/import.js";
+import { semanticEngineRoutes } from "./routes/semantic-engine.js";
 import { createEvolutionWorker } from "./queues/queue.client.js";
 import { processEvolutionJob } from "./queues/evolution.worker.js";
+import { runFullCycle } from "./services/semantic-engine.service.js";
 
 const app = Fastify({ logger: true });
 await app.register(cors, { origin: true });
@@ -16,6 +18,7 @@ await app.register(capturesRoutes);
 await app.register(planetsRoutes);
 await app.register(surfaceRoutes);
 await app.register(importRoutes);
+await app.register(semanticEngineRoutes);
 app.get("/health", async () => ({ status: "ok", version: "0.1.0" }));
 
 initDb(config.db.path);
@@ -29,6 +32,19 @@ if (config.nodeEnv !== "test") {
     console.error(`[Worker] ${j?.id} failed:`, err),
   );
 }
+
+function scheduleNightlyEngine() {
+  const runAt5am = async () => {
+    if (new Date().getHours() === 5) {
+      console.log("[Scheduler] Nightly engine cycle...");
+      await runFullCycle();
+    }
+  };
+  setInterval(runAt5am, 60 * 60 * 1000);
+  console.log("[Scheduler] Nightly engine scheduled");
+}
+
+if (config.nodeEnv !== "test") scheduleNightlyEngine();
 
 try {
   await app.listen({ port: config.port, host: "0.0.0.0" });

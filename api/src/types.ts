@@ -229,3 +229,50 @@ export interface PlanetLibraryItem {
   frame_width: number;
   frame_height: number;
 }
+
+export type InsightType =
+  "connection" | "pattern" | "contradiction" | "abandoned" | "emerging";
+
+export interface Insight {
+  id: string;
+  type: InsightType;
+  title: string;
+  body: string;
+  planet_ids: string[];
+  seen: boolean;
+  surface_layer: string | null;
+  created_at: string;
+}
+
+export interface PlanetMergeProposal {
+  id: string;
+  planet_a_id: string;
+  planet_b_id: string;
+  similarity_score: number;
+  status: "pending" | "accepted" | "rejected";
+  proposed_at: string;
+}
+
+export interface PlanetSplitProposal {
+  id: string;
+  planet_id: string;
+  cluster_a: { name: string; note_ids: string[]; theme: string };
+  cluster_b: { name: string; note_ids: string[]; theme: string };
+  status: "pending" | "accepted" | "rejected";
+  proposed_at: string;
+}
+
+export interface ClusterResult {
+  cluster_id: string;
+  theme: string;
+  note_ids: string[];
+  representative_notes: string[];
+  coherence_score: number;
+}
+
+export interface SemanticEngineStatus {
+  last_aggregation_at: string | null;
+  pending_note_count: number;
+  last_insight_at: string | null;
+  is_running: boolean;
+}
