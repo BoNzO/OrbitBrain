@@ -9,7 +9,7 @@
 ```
 Fase 0      [x] Governance alignment (pnpm workspaces, docs committed, AGENTS.md)
 Piano 1 v3  [x] Core Backend
-Piano 2 v3  [ ] Planet Generator
+Piano 2 v3  [x] Planet Generator
 Piano 3 v3  [ ] Frontend PWA
 Piano 4 v3  [ ] Motore Semantico
 Piano 5A v3 [ ] Schermate Mancanti
@@ -183,4 +183,13 @@ Queste deviazioni sono state applicate rispetto a quanto scritto nei piani. Non 
 | 2026-07-20 | Piano 1 | Task 8 — Surface Service | 39e2f32 |
 | 2026-07-20 | Piano 1 | Task 9 — Routes e Server | 8ac3b7b |
 | 2026-07-20 | Piano 1 | Task 10 — Test integrazione E2E | 517b7fe |
-| 2026-07-20 | Piano 1 | Merge feat/plan-1-backend → main | 86562bd |
+| 2026-07-20 | Piano 2 | Task 1 — Dipendenze e migrazione | 821d54f |
+| 2026-07-20 | Piano 2 | Task 2 — Tipi aggiuntivi | fed0395 |
+| 2026-07-20 | Piano 2 | Task 3 — Genome Agent | 2dc85a8 |
+| 2026-07-20 | Piano 2 | Task 4 — Image Agent | 710a543 |
+| 2026-07-20 | Piano 2 | Task 5 — Sprite Service | 6080448 |
+| 2026-07-20 | Piano 2 | Task 6 — Storage Service | abb27b6 |
+| 2026-07-20 | Piano 2 | Task 7 — Image Service orchestrator | d31df4a |
+| 2026-07-20 | Piano 2 | Task 8 — BullMQ Evolution Queue | e9d2e13 |
+| 2026-07-20 | Piano 2 | Task 9 — Script Planet Library | 22c270e |
+| 2026-07-20 | Piano 2 | Merge feat/plan-2-planets-v3 → main | 1b4d5c7 |
