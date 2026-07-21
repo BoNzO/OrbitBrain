@@ -23,6 +23,7 @@ Le regole operative in `CONTEXT.md` sono autorevoli per l'esecuzione dei piani. 
 Il gate `no-mistakes` è configurato ma **sospeso** perché il repo remoto GitHub non esiste ancora.
 
 Workflow attuale:
+
 - `main` — branch di integrazione locale
 - `feat/<nome>` — feature branch (es. `feat/plan-1-backend`)
 - `chore/<nome>` — refactoring, tooling, docs
@@ -30,6 +31,7 @@ Workflow attuale:
 - A completamento del piano: merge locale `feat/... → main`
 
 **Quando il repo remoto verrà creato**, il gate si riattiverà:
+
 ```
 branch → git push no-mistakes → pipeline AI → push su origin → PR pulita
 ```
@@ -47,14 +49,14 @@ Pipeline agents: opencode (fallback claude/codex).
 
 ### 3.2 Naming
 
-| Cosa | Convenzione | Esempio |
-|------|-------------|---------|
-| Variabili / funzioni | `camelCase` | `getUser(), isLoading` |
-| Componenti React | `PascalCase` | `UserProfile` |
-| Tipi / interfacce | `PascalCase` | `User, UserProps` |
-| Costanti (export top-level) | `UPPER_SNAKE_CASE` | `MAX_RETRY_COUNT` |
-| File | `kebab-case` | `user-profile.tsx` |
-| Directory | `kebab-case` | `auth-utils/` |
+| Cosa                        | Convenzione        | Esempio                |
+| --------------------------- | ------------------ | ---------------------- |
+| Variabili / funzioni        | `camelCase`        | `getUser(), isLoading` |
+| Componenti React            | `PascalCase`       | `UserProfile`          |
+| Tipi / interfacce           | `PascalCase`       | `User, UserProps`      |
+| Costanti (export top-level) | `UPPER_SNAKE_CASE` | `MAX_RETRY_COUNT`      |
+| File                        | `kebab-case`       | `user-profile.tsx`     |
+| Directory                   | `kebab-case`       | `auth-utils/`          |
 
 ### 3.3 Struttura file
 
@@ -136,14 +138,14 @@ feat: interpretation agent
 
 ## 5. Workflow operativo con i tool AXI
 
-| Azione | Comando/tool |
-|--------|-------------|
-| Iniziare un task | Creare branch → `feat/<piano>` |
-| Push con gate (quando attivo) | `git push no-mistakes` |
-| Gestire issue / PR / CI | `gh-axi` (sospeso finché non c'è il repo) |
-| Verifica browser | `chrome-devtools-axi` (snapshot, console, lighthouse) |
-| Review piani/design | `lavish-axi` (apre HTML nel browser per annotazioni) |
-| Aggiornare tool | `no-mistakes update`, `gh-axi update`, ecc. |
+| Azione                        | Comando/tool                                          |
+| ----------------------------- | ----------------------------------------------------- |
+| Iniziare un task              | Creare branch → `feat/<piano>`                        |
+| Push con gate (quando attivo) | `git push no-mistakes`                                |
+| Gestire issue / PR / CI       | `gh-axi` (sospeso finché non c'è il repo)             |
+| Verifica browser              | `chrome-devtools-axi` (snapshot, console, lighthouse) |
+| Review piani/design           | `lavish-axi` (apre HTML nel browser per annotazioni)  |
+| Aggiornare tool               | `no-mistakes update`, `gh-axi update`, ecc.           |
 
 Regola: ogni nuova funzionalità UI deve essere verificata con `chrome-devtools-axi` (snapshot + console check) prima di dichiararla completa.
 

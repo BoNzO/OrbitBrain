@@ -158,19 +158,19 @@ _Nessun blocker._
 
 Queste deviazioni sono state applicate rispetto a quanto scritto nei piani. Non modificano la logica dei piani (regola 6 CONTEXT.md), solo l'infrastruttura di esecuzione.
 
-| # | Piano | Scritto | Realtà | Impatto |
-|---|-------|---------|--------|---------|
-| 1 | Tutti | Root directory `mirror/` | `OrbitBrain/` | Nessuno — i comandi si eseguono dalla root actuale |
-| 2 | Piano 1 Task 1 | `git init` | Già fatto (repo init) | Saltato |
-| 3 | Tutti | npm workspaces | **pnpm workspaces** | `npm install` → `pnpm add --filter <pkg>`; `npm run` → `pnpm`; stessi test (vitest via pnpm) |
-| 4 | Design doc | PostgreSQL + pgvector | **SQLite** (better-sqlite3, embedding JSON) | I piani sono autorevoli — design doc da correggere |
-| 5 | Design doc | Claude API (batch mode) | **OpenCode Go API** (deepseek-v4-pro via OpenAI SDK) | I piani sono autorevoli — design doc da correggere |
-| 6 | FILE-RECAP | File root `AGENT.md` | `AGENTS.md` (standard opencode) | Nessuno |
-| 7 | Piano 1 env | `OPENCODE_MODEL=deepseek-v4-pro` | **Da verificare** quando si avrà la chiave API | Nome modello non verificabile senza chiave; test mockati non la richiedono |
-| 8 | AGENTS.md §2 | gate no-mistakes | **Sospeso** (no repo remoto) | Workflow: branch → commit → merge locale. Il gate si riattiva alla creazione del repo |
+| #   | Piano          | Scritto                          | Realtà                                               | Impatto                                                                                      |
+| --- | -------------- | -------------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| 1   | Tutti          | Root directory `mirror/`         | `OrbitBrain/`                                        | Nessuno — i comandi si eseguono dalla root actuale                                           |
+| 2   | Piano 1 Task 1 | `git init`                       | Già fatto (repo init)                                | Saltato                                                                                      |
+| 3   | Tutti          | npm workspaces                   | **pnpm workspaces**                                  | `npm install` → `pnpm add --filter <pkg>`; `npm run` → `pnpm`; stessi test (vitest via pnpm) |
+| 4   | Design doc     | PostgreSQL + pgvector            | **SQLite** (better-sqlite3, embedding JSON)          | I piani sono autorevoli — design doc da correggere                                           |
+| 5   | Design doc     | Claude API (batch mode)          | **OpenCode Go API** (deepseek-v4-pro via OpenAI SDK) | I piani sono autorevoli — design doc da correggere                                           |
+| 6   | FILE-RECAP     | File root `AGENT.md`             | `AGENTS.md` (standard opencode)                      | Nessuno                                                                                      |
+| 7   | Piano 1 env    | `OPENCODE_MODEL=deepseek-v4-pro` | **Da verificare** quando si avrà la chiave API       | Nome modello non verificabile senza chiave; test mockati non la richiedono                   |
+| 8   | AGENTS.md §2   | gate no-mistakes                 | **Sospeso** (no repo remoto)                         | Workflow: branch → commit → merge locale. Il gate si riattiva alla creazione del repo        |
 
 ## Log sessioni
 
 | Data | Piano | Task | Commit hash |
-|---|---|---|---|
-| | | | |
+| ---- | ----- | ---- | ----------- |
+|      |       |      |             |
