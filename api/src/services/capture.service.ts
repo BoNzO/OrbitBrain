@@ -28,7 +28,7 @@ export async function processCapture(
   input: ProcessCaptureInput,
 ): Promise<ProcessCaptureResult> {
   const db = getDb();
-  const planets = getAllPlanets();
+  const planets = getAllPlanets(false);
   const planetNames = planets.map((p) => p.name);
   const interpretation = await interpretCapture(input.rawText, planetNames);
 
