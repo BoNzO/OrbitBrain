@@ -13,7 +13,11 @@ import { processEvolutionJob } from "./queues/evolution.worker.js";
 import { runFullCycle } from "./services/semantic-engine.service.js";
 
 const app = Fastify({ logger: true });
-await app.register(cors, { origin: true, strictPreflight: false });
+await app.register(cors, {
+  origin: true,
+  strictPreflight: false,
+  methods: ["GET", "HEAD", "PUT", "PATCH", "POST", "DELETE"],
+});
 await app.register(capturesRoutes);
 await app.register(planetsRoutes);
 await app.register(surfaceRoutes);
