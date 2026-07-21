@@ -15,6 +15,15 @@ export function initDb(path: string = process.env.DATABASE_PATH ?? "./mirror.db"
     "utf-8",
   );
   db.exec(schema);
+  try {
+    const schema002 = readFileSync(
+      join(__dirname, "migrations/002_genome.sql"),
+      "utf-8",
+    );
+    db.exec(schema002);
+  } catch {
+    /* colonne già esistenti */
+  }
 }
 
 export function getDb(): Database.Database {

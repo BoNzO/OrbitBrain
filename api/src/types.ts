@@ -215,3 +215,46 @@ export interface ParsedNote {
   original_tags: string[];
   source: NoteSource;
 }
+
+export type PlanetType =
+  | "rocky"
+  | "gaseous"
+  | "aquatic"
+  | "desert"
+  | "arctic"
+  | "volcanic";
+
+export type PlanetAnimationStyle =
+  | "slow_rotation"
+  | "surface_shimmer"
+  | "atmospheric_pulse"
+  | "volcanic_activity"
+  | "arctic_aurora"
+  | "desert_heatwave";
+
+export interface PlanetEvolutionJob {
+  planet_id: string;
+  from_stage: PlanetStage;
+  to_stage: PlanetStage;
+  trigger: "note_threshold" | "import" | "manual";
+}
+
+export interface SpriteGenerationResult {
+  spritesheet_url: string;
+  anchor_url: string;
+  frame_count: number;
+  frame_width: number;
+  frame_height: number;
+  animation_fps: number;
+}
+
+export interface PlanetLibraryItem {
+  id: string;
+  planet_type: PlanetType;
+  palette_primary: string;
+  spritesheet_url: string;
+  anchor_url: string;
+  frame_count: number;
+  frame_width: number;
+  frame_height: number;
+}

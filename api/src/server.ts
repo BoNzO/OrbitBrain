@@ -7,6 +7,8 @@ import { capturesRoutes } from "./routes/captures.js";
 import { planetsRoutes } from "./routes/planets.js";
 import { surfaceRoutes } from "./routes/surface.js";
 import { importRoutes } from "./routes/import.js";
+import { createEvolutionWorker } from "./queues/queue.client.js";
+import { processEvolutionJob } from "./queues/evolution.worker.js";
 
 const app = Fastify({ logger: true });
 await app.register(cors, { origin: true });
@@ -17,6 +19,16 @@ await app.register(importRoutes);
 app.get("/health", async () => ({ status: "ok", version: "0.1.0" }));
 
 initDb(config.db.path);
+
+if (config.nodeEnv !== "test") {
+  const worker = createEvolutionWorker(
+    async (job) => processEvolutionJob(job.data),
+  );
+  worker.on("completed", (j) => console.log(`[Worker] ${j.id} done`));
+  worker.on("failed", (j, err) =>
+    console.error(`[Worker] ${j?.id} failed:`, err),
+  );
+}
 
 try {
   await app.listen({ port: config.port, host: "0.0.0.0" });
