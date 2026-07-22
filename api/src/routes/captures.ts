@@ -63,7 +63,7 @@ export async function capturesRoutes(app: FastifyInstance) {
   app.post<{
     Body: { url: string; title?: string };
   }>("/captures/url", async (request, reply) => {
-    const { url, title } = request.body;
+    const { url } = request.body;
 
     if (!url?.startsWith("http")) {
       return reply.status(400).send({ error: "Valid URL required" });
@@ -71,13 +71,14 @@ export async function capturesRoutes(app: FastifyInstance) {
 
     const analysis = await analyzeUrl(url);
 
-    const enrichedText = title
-      ? `${analysis.extracted_text} (${title}: ${url})`
-      : `${analysis.extracted_text} — ${url}`;
+    const text = analysis.description || analysis.extracted_text || url;
+    const enrichedText = text === url ? url : `${text}\n\n${url}`;
 
     const result = await processCapture({
       rawText: enrichedText,
       source: "link",
+      title: analysis.title || undefined,
+      tags: analysis.tags,
     });
 
     return reply.status(201).send({
@@ -85,6 +86,8 @@ export async function capturesRoutes(app: FastifyInstance) {
       analysis: {
         content_type: analysis.content_type,
         source_url: url,
+        title: analysis.title,
+        description: analysis.description,
       },
     });
   });

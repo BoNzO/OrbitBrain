@@ -106,7 +106,9 @@ export function PlanetNotesList({
               onPointerDown={() => {
                 if (!allPlanets) return;
                 const t = setTimeout(() => setMovingNote(note.id), 600);
-                document.addEventListener("pointerup", () => clearTimeout(t), { once: true });
+                document.addEventListener("pointerup", () => clearTimeout(t), {
+                  once: true,
+                });
               }}
               onContextMenu={(e) => {
                 e.preventDefault();

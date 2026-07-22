@@ -214,7 +214,10 @@ export async function analyzeUrl(url: string): Promise<
     return {
       has_structured_content: true,
       content_type: "other",
-      extracted_text: `Link salvato: ${url}`,
+      extracted_text: url,
+      description: "",
+      title: "",
+      tags: [],
       intent_hint: "ricordare questa pagina",
       planet_hint: "generico",
       confidence: 0.5,

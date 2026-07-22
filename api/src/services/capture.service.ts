@@ -19,6 +19,8 @@ interface ProcessCaptureInput {
   rawText: string;
   source: CaptureSource;
   audioTranscript?: string;
+  title?: string;
+  tags?: string[];
 }
 
 interface ProcessCaptureResult {
@@ -135,12 +137,14 @@ export async function processCapture(
 
   if (planet) {
     db.prepare(
-      `INSERT INTO notes (id, planet_id, text, embedding, etere_indexed, source)
-       VALUES (?, ?, ?, ?, 1, ?)`,
+      `INSERT INTO notes (id, planet_id, text, title, original_tags, embedding, etere_indexed, source)
+       VALUES (?, ?, ?, ?, ?, ?, 1, ?)`,
     ).run(
       noteId,
       planet.id,
       interpretation.content,
+      input.title ?? null,
+      input.tags ? JSON.stringify(input.tags) : null,
       JSON.stringify(noteEmbedding.values),
       "capture",
     );
@@ -185,12 +189,14 @@ export async function processCapture(
     return { capture, planet, needsClarification: false, evolved };
   } else {
     db.prepare(
-      `INSERT INTO notes (id, planet_id, text, embedding, etere_indexed, source)
-       VALUES (?, ?, ?, ?, 1, ?)`,
+      `INSERT INTO notes (id, planet_id, text, title, original_tags, embedding, etere_indexed, source)
+       VALUES (?, ?, ?, ?, ?, ?, 1, ?)`,
     ).run(
       noteId,
       null,
       interpretation.content,
+      input.title ?? null,
+      input.tags ? JSON.stringify(input.tags) : null,
       JSON.stringify(noteEmbedding.values),
       "capture",
     );
