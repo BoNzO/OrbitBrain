@@ -147,8 +147,31 @@ export async function analyzeUrl(url: string): Promise<
     ? (url.split("/")[2] ?? url)
     : (url.split("/")[0] ?? url);
 
+  const extractedTitle = html.match(/<title[^>]*>([^<]+)<\/title>/i)?.[1] ?? "";
+  let metaDesc = "";
+  let ogTitle = "";
+  let ogDesc = "";
+  let siteName = "";
+
   try {
-    const title = html.match(/<title[^>]*>([^<]+)<\/title>/i)?.[1] ?? "";
+    metaDesc =
+      html.match(
+        /<meta\s+name=["']description["'][^>]*content=["']([^"']+)["']/i,
+      )?.[1] ?? "";
+    ogTitle =
+      html.match(
+        /<meta\s+property=["']og:title["'][^>]*content=["']([^"']+)["']/i,
+      )?.[1] ?? "";
+    ogDesc =
+      html.match(
+        /<meta\s+property=["']og:description["'][^>]*content=["']([^"']+)["']/i,
+      )?.[1] ?? "";
+    siteName =
+      html.match(
+        /<meta\s+property=["']og:site_name["'][^>]*content=["']([^"']+)["']/i,
+      )?.[1] ?? "";
+
+    const title = extractedTitle;
     const metaDesc =
       html.match(
         /<meta\s+name=["']description["'][^>]*content=["']([^"']+)["']/i,
@@ -245,8 +268,8 @@ export async function analyzeUrl(url: string): Promise<
       has_structured_content: true,
       content_type: "other",
       extracted_text: `Link a ${domain}`,
-      description: `Link a ${domain}${title ? `: ${title}` : ""}`,
-      title: title || domain,
+      description: `Link a ${domain}${extractedTitle ? `: ${extractedTitle}` : ""}`,
+      title: extractedTitle || domain,
       tags: [domain.replace("www.", "")],
       intent_hint: "ricordare questa pagina",
       planet_hint: "generico",
