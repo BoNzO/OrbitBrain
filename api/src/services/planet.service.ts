@@ -140,6 +140,14 @@ export function moveNote(noteId: string, targetPlanetId: string): void {
     .run(targetPlanetId, noteId);
 }
 
+export function updateNote(noteId: string, text: string): void {
+  getDb().prepare("UPDATE notes SET text = ? WHERE id = ?").run(text, noteId);
+}
+
+export function deleteNote(noteId: string): void {
+  getDb().prepare("DELETE FROM notes WHERE id = ?").run(noteId);
+}
+
 export async function checkAndQueueEvolution(planet: Planet): Promise<Planet> {
   const evolved = checkEvolution(planet);
   if (evolved.stage !== planet.stage) {

@@ -166,7 +166,7 @@ export default function PlanetDetailPage() {
               notes={notes}
               currentPlanetId={planet.id}
               allPlanets={planets}
-              onMove={mutateNotes}
+              onMutate={mutateNotes}
             />
           )}
 

@@ -118,9 +118,7 @@ Analizza il contenuto di questa pagina web e rispondi SOLO con JSON valido:
   "confidence": 0.0-1.0
 }`;
 
-export async function analyzeUrl(
-  url: string,
-): Promise<
+export async function analyzeUrl(url: string): Promise<
   MultimodalResult & {
     source_url: string;
     description?: string;

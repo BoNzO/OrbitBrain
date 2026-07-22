@@ -18,13 +18,11 @@ vi.mock("openai", () => ({
   }),
 }));
 vi.mock("../src/agents/embedding.agent.js", () => ({
-  generateEmbedding: vi
-    .fn()
-    .mockResolvedValue({
-      values: Array(1536).fill(0.1),
-      model: "test",
-      dimensions: 1536,
-    }),
+  generateEmbedding: vi.fn().mockResolvedValue({
+    values: Array(1536).fill(0.1),
+    model: "test",
+    dimensions: 1536,
+  }),
   cosineSimilarity: vi.fn().mockReturnValue(0.8),
 }));
 vi.mock("../src/agents/interpretation.agent.js");

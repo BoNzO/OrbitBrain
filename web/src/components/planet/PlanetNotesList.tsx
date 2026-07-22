@@ -8,7 +8,7 @@ interface Props {
   notes: Note[];
   currentPlanetId?: string;
   allPlanets?: Planet[];
-  onMove?: () => void;
+  onMutate?: () => void;
 }
 
 const SOURCE_LABELS: Record<string, string> = {
@@ -22,9 +22,14 @@ export function PlanetNotesList({
   notes,
   currentPlanetId,
   allPlanets,
-  onMove,
+  onMutate,
 }: Props) {
   const [movingNote, setMovingNote] = useState<string | null>(null);
+  const [editingNote, setEditingNote] = useState<{
+    id: string;
+    text: string;
+  } | null>(null);
+  const [deletingNote, setDeletingNote] = useState<string | null>(null);
 
   if (notes.length === 0) {
     return (
@@ -38,53 +43,137 @@ export function PlanetNotesList({
     if (!currentPlanetId) return;
     await api.planets.moveNote(currentPlanetId, noteId, targetPlanetId);
     setMovingNote(null);
-    onMove?.();
+    onMutate?.();
+  }
+
+  async function handleSaveEdit(noteId: string, newText: string) {
+    if (!currentPlanetId) return;
+    await api.planets.updateNote(currentPlanetId, noteId, newText);
+    setEditingNote(null);
+    onMutate?.();
+  }
+
+  async function handleConfirmDelete(noteId: string) {
+    if (!currentPlanetId) return;
+    await api.planets.deleteNote(currentPlanetId, noteId);
+    setDeletingNote(null);
+    onMutate?.();
   }
 
   return (
     <div className="flex flex-col gap-2">
       {notes.map((note) => (
-        <div
-          key={note.id}
-          className="px-4 py-3 rounded-xl border border-blue-900/10 bg-void-800/20"
-          onPointerDown={() => {
-            if (!allPlanets) return;
-            const t = setTimeout(() => setMovingNote(note.id), 600);
-            document.addEventListener("pointerup", () => clearTimeout(t), {
-              once: true,
-            });
-          }}
-          onContextMenu={(e) => {
-            e.preventDefault();
-            if (allPlanets) setMovingNote(note.id);
-          }}
-        >
-          {note.title && (
-            <p className="font-display text-blue-400/70 text-xs tracking-wide mb-1">
-              {note.title}
-            </p>
+        <div key={note.id} className="relative group">
+          {editingNote?.id === note.id ? (
+            <div className="px-4 py-3 rounded-xl border border-blue-600/40 bg-void-800/40">
+              <textarea
+                value={editingNote.text}
+                onChange={(e) =>
+                  setEditingNote({ ...editingNote, text: e.target.value })
+                }
+                rows={3}
+                className="w-full bg-transparent text-blue-200/80 text-sm leading-relaxed focus:outline-none resize-none"
+                autoFocus
+              />
+              <div className="flex gap-2 mt-2 justify-end">
+                <button
+                  onClick={() => setEditingNote(null)}
+                  className="font-body text-blue-800 text-xs hover:text-blue-600 px-2"
+                >
+                  annulla
+                </button>
+                <button
+                  onClick={() => handleSaveEdit(note.id, editingNote.text)}
+                  className="font-body text-blue-400 text-xs hover:text-blue-200 px-2"
+                >
+                  salva
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div
+              className="px-4 py-3 rounded-xl border border-blue-900/10 bg-void-800/20"
+              onPointerDown={() => {
+                if (!allPlanets) return;
+                const t = setTimeout(() => setMovingNote(note.id), 600);
+                document.addEventListener("pointerup", () => clearTimeout(t), {
+                  once: true,
+                });
+              }}
+              onContextMenu={(e) => {
+                e.preventDefault();
+                if (allPlanets) setMovingNote(note.id);
+              }}
+            >
+              <p className="font-body text-blue-200/80 text-sm leading-relaxed">
+                {note.text}
+              </p>
+              <div className="flex items-center justify-between mt-1.5">
+                <div className="flex items-center gap-2">
+                  <span className="font-body text-blue-800 text-xs">
+                    {note.original_date
+                      ? new Date(note.original_date).toLocaleDateString(
+                          "it-IT",
+                          {
+                            day: "numeric",
+                            month: "long",
+                            year: "numeric",
+                          },
+                        )
+                      : new Date(note.created_at).toLocaleDateString("it-IT", {
+                          day: "numeric",
+                          month: "long",
+                        })}
+                  </span>
+                  <span className="text-blue-900 text-xs">·</span>
+                  <span className="font-body text-blue-900 text-xs">
+                    {SOURCE_LABELS[note.source] ?? note.source}
+                  </span>
+                </div>
+                <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <button
+                    onClick={() =>
+                      setEditingNote({ id: note.id, text: note.text })
+                    }
+                    className="font-body text-blue-700 text-[10px] hover:text-blue-400"
+                  >
+                    ✎ modifica
+                  </button>
+                  <button
+                    onClick={() => setDeletingNote(note.id)}
+                    className="font-body text-blue-700 text-[10px] hover:text-red-400"
+                  >
+                    ✕ elimina
+                  </button>
+                </div>
+              </div>
+            </div>
           )}
-          <p className="font-body text-blue-200/80 text-sm leading-relaxed">
-            {note.text}
-          </p>
-          <div className="flex items-center gap-2 mt-1.5">
-            <span className="font-body text-blue-800 text-xs">
-              {note.original_date
-                ? new Date(note.original_date).toLocaleDateString("it-IT", {
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                  })
-                : new Date(note.created_at).toLocaleDateString("it-IT", {
-                    day: "numeric",
-                    month: "long",
-                  })}
-            </span>
-            <span className="text-blue-900 text-xs">·</span>
-            <span className="font-body text-blue-900 text-xs">
-              {SOURCE_LABELS[note.source] ?? note.source}
-            </span>
-          </div>
+
+          {/* Delete confirmation overlay */}
+          <AnimatePresence>
+            {deletingNote === note.id && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="absolute inset-0 rounded-xl bg-red-900/20 backdrop-blur-sm flex items-center justify-center gap-3 z-10"
+              >
+                <button
+                  onClick={() => setDeletingNote(null)}
+                  className="font-body text-blue-400 text-xs px-3 py-1.5 border border-blue-800/50 rounded-lg hover:border-blue-600"
+                >
+                  annulla
+                </button>
+                <button
+                  onClick={() => handleConfirmDelete(note.id)}
+                  className="font-body text-red-300 text-xs px-3 py-1.5 border border-red-800/50 rounded-lg hover:border-red-600"
+                >
+                  elimina
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       ))}
 
