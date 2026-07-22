@@ -69,6 +69,7 @@ export async function analyzeImage(
   base64Data: string,
   mimeType: string,
 ): Promise<MultimodalResult> {
+  // Prova prima con LLM vision (se il modello lo supporta)
   try {
     const response = await getClient().chat.completions.create({
       model: config.opencode.model,
@@ -91,8 +92,47 @@ export async function analyzeImage(
       temperature: 0.1,
     });
 
-    const raw = response.choices[0]?.message?.content ?? "{}";
-    return JSON.parse(raw);
+    const raw = response.choices[0]?.message?.content;
+    if (raw && raw !== "{}" && raw !== "Not Found") {
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed.confidence > 0) return parsed;
+      } catch {
+        /* fallback a OCR */
+      }
+    }
+  } catch {
+    /* fallback a OCR */
+  }
+
+  // Fallback: Tesseract OCR
+  try {
+    const Tesseract = await import("tesseract.js");
+    const imageBuffer = Buffer.from(base64Data, "base64");
+    const { data } = await Tesseract.recognize(imageBuffer, "ita+eng", {
+      logger: () => {},
+    });
+    const text = data.text.trim();
+
+    if (text.length > 5) {
+      return {
+        has_structured_content: true,
+        content_type: "note",
+        extracted_text: text.slice(0, 300),
+        intent_hint: "ricordare queste informazioni",
+        planet_hint: "generico",
+        confidence: 0.7,
+      };
+    }
+
+    return {
+      has_structured_content: false,
+      content_type: "other",
+      extracted_text: "",
+      intent_hint: "",
+      planet_hint: "",
+      confidence: 0,
+    };
   } catch {
     return {
       has_structured_content: false,

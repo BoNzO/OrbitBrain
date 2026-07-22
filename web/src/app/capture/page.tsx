@@ -23,10 +23,6 @@ export default function CapturePage() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const [isDragging, setIsDragging] = useState(false);
-  const [pendingImage, setPendingImage] = useState<{
-    base64: string;
-    mimeType: string;
-  } | null>(null);
   const [processing, setProcessing] = useState(false);
   const [processingMsgIdx, setProcessingMsgIdx] = useState(0);
   const [doneState, setDoneState] = useState<"created" | "skipped" | null>(
@@ -35,13 +31,11 @@ export default function CapturePage() {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const processingRef = useRef(false);
 
-  // Avvia processamento immagine
   const processImage = useCallback(
     async (base64: string, mimeType: string) => {
       if (processingRef.current) return;
       processingRef.current = true;
-      setPendingImage({ base64, mimeType });
-      setImagePreview(`data:${mimeType};base64,${base64}`);
+      setImagePreview("data:" + mimeType + ";base64," + base64);
       setProcessing(true);
       setDoneState(null);
       setProcessingMsgIdx(0);
@@ -53,13 +47,8 @@ export default function CapturePage() {
           mimeType,
           source: "screenshot",
         })) as { skipped?: boolean };
-
-        if (result.skipped) {
-          setDoneState("skipped");
-        } else {
-          setDoneState("created");
-          haptic.medium();
-        }
+        setDoneState(result.skipped ? "skipped" : "created");
+        if (!result.skipped) haptic.medium();
       } catch {
         setDoneState("skipped");
       } finally {
@@ -70,7 +59,6 @@ export default function CapturePage() {
     [haptic],
   );
 
-  // Messaggi rotanti durante processing
   useEffect(() => {
     if (!processing) return;
     const interval = setInterval(() => {
@@ -81,13 +69,11 @@ export default function CapturePage() {
     return () => clearInterval(interval);
   }, [processing]);
 
-  // Auto-clear dopo done/skipped
   useEffect(() => {
     if (!doneState) return;
     const t = setTimeout(
       () => {
         setDoneState(null);
-        setPendingImage(null);
         setImagePreview(null);
         setProcessingMsgIdx(0);
       },
@@ -96,22 +82,20 @@ export default function CapturePage() {
     return () => clearTimeout(t);
   }, [doneState]);
 
-  // Upload file
   const handleFileUpload = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onloadend = () => {
-        const base64 = (reader.result as string).split(",")[1];
-        processImage(base64, file.type);
+        const b64 = (reader.result as string).split(",")[1];
+        processImage(b64, file.type);
       };
       reader.readAsDataURL(file);
     },
     [processImage],
   );
 
-  // Paste immagine
   useEffect(() => {
     const handlePaste = (e: ClipboardEvent) => {
       const items = e.clipboardData?.items;
@@ -123,8 +107,8 @@ export default function CapturePage() {
           if (!file) continue;
           const reader = new FileReader();
           reader.onloadend = () => {
-            const base64 = (reader.result as string).split(",")[1];
-            processImage(base64, file.type);
+            const b64 = (reader.result as string).split(",")[1];
+            processImage(b64, file.type);
           };
           reader.readAsDataURL(file);
           return;
@@ -135,7 +119,6 @@ export default function CapturePage() {
     return () => document.removeEventListener("paste", handlePaste);
   }, [processImage]);
 
-  // Drag & drop
   const handleDrop = useCallback(
     async (e: React.DragEvent) => {
       e.preventDefault();
@@ -144,8 +127,8 @@ export default function CapturePage() {
       if (file?.type.startsWith("image/")) {
         const reader = new FileReader();
         reader.onloadend = () => {
-          const base64 = (reader.result as string).split(",")[1];
-          processImage(base64, file.type);
+          const b64 = (reader.result as string).split(",")[1];
+          processImage(b64, file.type);
         };
         reader.readAsDataURL(file);
       }
@@ -153,7 +136,6 @@ export default function CapturePage() {
     [processImage],
   );
 
-  // Submit testo/link
   async function handleSubmit(rawText: string) {
     await submit(rawText);
     if (captureState !== "analyzing_link") {
@@ -161,18 +143,18 @@ export default function CapturePage() {
     }
   }
 
-  // Cosa mostrare nel box di preview/stato
   const showPreview = imagePreview && (processing || doneState);
-  const icon = processing
-    ? "◌"
-    : doneState === "created"
-      ? "◈"
-      : doneState === "skipped"
-        ? "◇"
-        : "◎";
 
   return (
-    <main className="min-h-dvh bg-void-950 pb-24">
+    <main
+      className="min-h-dvh bg-void-950 pb-24"
+      onDragOver={(e) => {
+        e.preventDefault();
+        setIsDragging(true);
+      }}
+      onDragLeave={() => setIsDragging(false)}
+      onDrop={handleDrop}
+    >
       <div className="px-6 pt-14 pb-6">
         <h1 className="font-display text-blue-300/30 text-xs tracking-[0.4em] uppercase">
           cattura
@@ -190,7 +172,6 @@ export default function CapturePage() {
         />
       </div>
 
-      {/* Box preview immagine + stato processing */}
       <AnimatePresence>
         {showPreview && (
           <motion.div
@@ -199,21 +180,25 @@ export default function CapturePage() {
             exit={{ opacity: 0, y: -10 }}
             className="mx-4 mt-5 rounded-2xl border border-blue-900/25 bg-void-800/30 overflow-hidden"
           >
-            {/* Preview immagine */}
             <div className="flex items-center justify-center p-4 bg-void-900/40">
               <img
                 src={imagePreview!}
-                alt="anteprima"
+                alt=""
                 className="max-h-48 rounded-xl object-contain"
               />
             </div>
-
-            {/* Barra di stato */}
             <div className="flex items-center gap-3 px-4 py-3 border-t border-blue-900/15">
               <span
-                className={`text-lg ${processing ? "animate-pulse text-blue-400" : doneState === "created" ? "text-blue-400" : "text-blue-600"}`}
+                className={
+                  "text-lg " +
+                  (processing
+                    ? "animate-pulse text-blue-400"
+                    : doneState === "created"
+                      ? "text-blue-400"
+                      : "text-blue-600")
+                }
               >
-                {icon}
+                {processing ? "◌" : doneState === "created" ? "◈" : "◇"}
               </span>
               <div className="flex-1">
                 {processing && (
@@ -228,13 +213,11 @@ export default function CapturePage() {
                 )}
                 {doneState === "skipped" && (
                   <p className="font-body text-blue-600 text-sm">
-                    Nessun contenuto rilevato nell&apos;immagine
+                    Nessun contenuto rilevato nell'immagine
                   </p>
                 )}
               </div>
             </div>
-
-            {/* Barra progresso (solo durante processing) */}
             {processing && (
               <div className="h-0.5 bg-void-700">
                 <motion.div
@@ -252,11 +235,10 @@ export default function CapturePage() {
         )}
       </AnimatePresence>
 
-      {/* Pulsanti upload */}
       <div className="px-4 mt-5 flex justify-center gap-4">
         <label
-          className="w-14 h-14 rounded-full border border-blue-900/30 bg-void-800/30
-          text-blue-600 hover:text-blue-400 transition-colors flex items-center justify-center cursor-pointer text-xl"
+          className="w-14 h-14 rounded-full border border-blue-900/30 bg-void-800/30 text-blue-600
+          hover:text-blue-400 transition-colors flex items-center justify-center cursor-pointer text-xl"
           title="Carica screenshot o foto"
         >
           <input
@@ -277,25 +259,14 @@ export default function CapturePage() {
         </div>
       </div>
 
-      {/* Drop zone invisibile per tutta la pagina */}
-      <div
-        className="fixed inset-0 z-30 pointer-events-none"
-        onDragOver={(e) => {
-          e.preventDefault();
-          setIsDragging(true);
-        }}
-        onDragLeave={() => setIsDragging(false)}
-        onDrop={handleDrop}
-      />
-
-      {/* Drop zone overlay */}
+      {/* Drop overlay */}
       <AnimatePresence>
         {isDragging && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-40 flex items-center justify-center bg-void-950/80 backdrop-blur-sm"
+            className="fixed inset-0 z-40 flex items-center justify-center bg-void-950/80 backdrop-blur-sm pointer-events-none"
           >
             <div className="rounded-3xl border-2 border-dashed border-blue-500/60 bg-blue-900/10 px-12 py-16">
               <p className="text-center text-5xl text-blue-400/70 animate-float">
@@ -309,14 +280,13 @@ export default function CapturePage() {
         )}
       </AnimatePresence>
 
-      {/* Sovrascrivi il loading per URL (da useCapture) */}
       <AnimatePresence>
         {captureState === "analyzing_link" && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-void-950/90 backdrop-blur-sm z-50 flex flex-col items-center justify-center gap-4"
+            className="fixed inset-0 bg-void-950/80 backdrop-blur-sm z-50 flex flex-col items-center justify-center gap-4"
           >
             <div className="font-body text-blue-300 text-sm animate-pulse">
               Analizzo il link...
