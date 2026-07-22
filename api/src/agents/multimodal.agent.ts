@@ -126,13 +126,28 @@ export async function analyzeUrl(url: string): Promise<
     tags?: string[];
   }
 > {
+  let html = "";
   try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
     const pageRes = await fetch(url, {
-      headers: { "User-Agent": "MIRROR/1.0 (cognitive capture agent)" },
-      signal: AbortSignal.timeout(10000),
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+      },
+      signal: controller.signal,
     });
-    const html = await pageRes.text();
+    clearTimeout(timeout);
+    html = await pageRes.text();
+  } catch {
+    html = "";
+  }
 
+  const domain = url.includes("://")
+    ? (url.split("/")[2] ?? url)
+    : (url.split("/")[0] ?? url);
+
+  try {
     const title = html.match(/<title[^>]*>([^<]+)<\/title>/i)?.[1] ?? "";
     const metaDesc =
       html.match(
@@ -170,6 +185,23 @@ export async function analyzeUrl(url: string): Promise<
       .trim()
       .slice(0, 6000);
 
+    const hasRealContent = paragraphs.length > 0 || cleanText.length > 100;
+
+    if (!hasRealContent && !title) {
+      return {
+        has_structured_content: true,
+        content_type: "other",
+        extracted_text: url,
+        description: `Link a ${domain}${title ? `: ${title}` : ""}`,
+        title: title || domain,
+        tags: [domain.replace("www.", "")],
+        intent_hint: "ricordare questa pagina",
+        planet_hint: "generico",
+        confidence: 0.5,
+        source_url: url,
+      };
+    }
+
     const structuredContent = [
       `Titolo: ${ogTitle || title}`,
       metaDesc ? `Meta descrizione: ${metaDesc}` : "",
@@ -177,7 +209,7 @@ export async function analyzeUrl(url: string): Promise<
       siteName ? `Sito: ${siteName}` : "",
       paragraphs.length > 0 ? `Contenuto:\n${paragraphs.join("\n")}` : "",
       cleanText.length > 0
-        ? `\nTesto completo (primi 6000 caratteri):\n${cleanText.slice(0, 3000)}`
+        ? `\nTesto completo:\n${cleanText.slice(0, 3000)}`
         : "",
     ]
       .filter(Boolean)
@@ -187,10 +219,7 @@ export async function analyzeUrl(url: string): Promise<
       model: config.opencode.model,
       messages: [
         { role: "system", content: URL_SYSTEM_PROMPT },
-        {
-          role: "user",
-          content: `URL: ${url}\n\n${structuredContent}`,
-        },
+        { role: "user", content: `URL: ${url}\n\n${structuredContent}` },
       ],
       max_tokens: 500,
       temperature: 0.2,
@@ -198,13 +227,14 @@ export async function analyzeUrl(url: string): Promise<
 
     const raw = response.choices[0]?.message?.content ?? "{}";
     const parsed = JSON.parse(raw);
+
     return {
       has_structured_content: true,
       content_type: parsed.content_type ?? "other",
-      extracted_text: parsed.extracted_text ?? `Link salvato: ${url}`,
-      description: parsed.description ?? parsed.extracted_text ?? "",
-      title: parsed.title ?? (ogTitle || title),
-      tags: parsed.tags ?? [],
+      extracted_text: parsed.extracted_text ?? url,
+      description: parsed.description ?? (paragraphs[0] || `Link a ${domain}`),
+      title: parsed.title ?? (ogTitle || title || domain),
+      tags: parsed.tags ?? ["web"],
       intent_hint: parsed.intent_hint ?? "ricordare questa pagina",
       planet_hint: parsed.planet_hint ?? "generico",
       confidence: parsed.confidence ?? 0.5,
@@ -214,10 +244,10 @@ export async function analyzeUrl(url: string): Promise<
     return {
       has_structured_content: true,
       content_type: "other",
-      extracted_text: url,
-      description: "",
-      title: "",
-      tags: [],
+      extracted_text: `Link a ${domain}`,
+      description: `Link a ${domain}${title ? `: ${title}` : ""}`,
+      title: title || domain,
+      tags: [domain.replace("www.", "")],
       intent_hint: "ricordare questa pagina",
       planet_hint: "generico",
       confidence: 0.5,

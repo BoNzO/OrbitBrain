@@ -71,15 +71,29 @@ export async function capturesRoutes(app: FastifyInstance) {
 
     const analysis = await analyzeUrl(url);
 
-    const text = analysis.description || analysis.extracted_text || url;
-    const enrichedText = text === url ? url : `${text}\n\n${url}`;
+    const hasContent =
+      analysis.description &&
+      analysis.description !== url &&
+      analysis.description.length > 5;
+    const rawText = hasContent
+      ? `${analysis.description}${analysis.title ? ` (${analysis.title})` : ""}\n\n${url}`
+      : url;
 
     const result = await processCapture({
-      rawText: enrichedText,
+      rawText,
       source: "link",
       title: analysis.title || undefined,
       tags: analysis.tags,
     });
+
+    // Se l'analisi ha prodotto una descrizione, sovrascrivi il testo della nota
+    if (hasContent && result.planet?.id) {
+      const { getDb } = await import("../db/client.js");
+      const noteText = `${analysis.description}\n\n${url}`;
+      getDb()
+        .prepare("UPDATE notes SET text = ? WHERE id = ?")
+        .run(noteText, (result as any).capture?.note_id);
+    }
 
     return reply.status(201).send({
       ...result,
