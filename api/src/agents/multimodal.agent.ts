@@ -143,6 +143,22 @@ export async function analyzeUrl(url: string): Promise<
     html = "";
   }
 
+  // Se il fetch semplice non ha prodotto contenuto, prova con lightpanda (headless browser)
+  if (!html || html.length < 500) {
+    try {
+      const { fetchRenderedHtml, isBrowserAvailable } =
+        await import("../services/browser.service.js");
+      if (isBrowserAvailable()) {
+        const browserHtml = fetchRenderedHtml(url);
+        if (browserHtml && browserHtml.length > html.length) {
+          html = browserHtml;
+        }
+      }
+    } catch {
+      // lightpanda non disponibile — fallback silenzioso
+    }
+  }
+
   const domain = url.includes("://")
     ? (url.split("/")[2] ?? url)
     : (url.split("/")[0] ?? url);
