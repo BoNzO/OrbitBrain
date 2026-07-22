@@ -119,13 +119,15 @@ export async function processCapture(
   if (planets.length === 0) {
     planet = createPlanet(interpretation.planet_hint ?? "Primo Mondo", false);
   } else {
-    const match = findBestPlanetByEmbedding(
-      noteEmbedding.values,
-      centroids,
-      planets,
-    );
+    const match =
+      noteEmbedding.values.length > 0
+        ? findBestPlanetByEmbedding(noteEmbedding.values, centroids, planets)
+        : null;
     if (match) {
       planet = match.planet;
+    } else {
+      // fallback: assegna al primo pianeta (se embedding non disponibile)
+      planet = planets[0];
     }
   }
 
