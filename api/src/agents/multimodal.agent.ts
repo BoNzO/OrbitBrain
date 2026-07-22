@@ -128,9 +128,10 @@ export async function analyzeUrl(url: string): Promise<
 > {
   let html = "";
   try {
+    const { fetchWithProxy } = await import("../services/proxy-fetch.js");
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 12000);
-    const pageRes = await fetch(url, {
+    const pageRes = await fetchWithProxy(url, {
       headers: {
         "User-Agent":
           "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
@@ -138,24 +139,21 @@ export async function analyzeUrl(url: string): Promise<
       signal: controller.signal,
     });
     clearTimeout(timeout);
-    html = await pageRes.text();
+    html = pageRes.text;
   } catch {
     html = "";
   }
 
-  // Se il fetch semplice non ha prodotto contenuto, prova con lightpanda (headless browser)
+  // Se il fetch semplice non ha prodotto contenuto, prova con Chrome reale via Puppeteer
   if (!html || html.length < 500) {
     try {
-      const { fetchRenderedHtml, isBrowserAvailable } =
-        await import("../services/browser.service.js");
-      if (isBrowserAvailable()) {
-        const browserHtml = fetchRenderedHtml(url);
-        if (browserHtml && browserHtml.length > html.length) {
-          html = browserHtml;
-        }
+      const { fetchViaChrome } = await import("../services/browser.service.js");
+      const chromeHtml = await fetchViaChrome(url);
+      if (chromeHtml && chromeHtml.length > (html?.length ?? 0)) {
+        html = chromeHtml;
       }
     } catch {
-      // lightpanda non disponibile — fallback silenzioso
+      // Chrome non disponibile — fallback silenzioso
     }
   }
 
