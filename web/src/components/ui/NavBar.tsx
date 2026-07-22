@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 const NAV = [
   { href: "/solar-system", label: "◎", title: "Sistema Solare" },
   { href: "/capture", label: "○", title: "Cattura" },
-  { href: "/surface", label: "◇", title: "Oggi" },
   { href: "/essenza", label: "∞", title: "Etere" },
   { href: "/import", label: "↑", title: "Import" },
 ];
