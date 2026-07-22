@@ -1,5 +1,8 @@
 import { getDb } from "../db/client.js";
-import { generateEmbedding } from "../agents/embedding.agent.js";
+import {
+  generateEmbedding,
+  cosineSimilarity,
+} from "../agents/embedding.agent.js";
 import {
   clusterNotes,
   detectMergeCandidate,
@@ -141,6 +144,89 @@ export async function runAggregation(): Promise<void> {
         } catch (err) {
           console.error(`[Aggregator] Merge check failed:`, err);
         }
+      }
+    }
+  }
+
+  // 5. Riassegna note tra pianeti: se una nota è più vicina semanticamente a un altro pianeta, spostala
+  const allIndexed = db
+    .prepare(
+      `SELECT n.id, n.planet_id, n.embedding FROM notes n
+       WHERE n.planet_id IS NOT NULL AND n.embedding IS NOT NULL`,
+    )
+    .all() as { id: string; planet_id: string; embedding: string }[];
+
+  if (allIndexed.length > 0) {
+    const planetCentroids = new Map<string, number[]>();
+    for (const planet of planets) {
+      const localNotes = allIndexed.filter((n) => n.planet_id === planet.id);
+      if (localNotes.length < 2) continue;
+      const dims = JSON.parse(localNotes[0].embedding as string) as number[];
+      const sum = new Array(dims.length).fill(0);
+      for (const n of localNotes) {
+        const emb = JSON.parse(n.embedding as string) as number[];
+        for (let i = 0; i < emb.length; i++) sum[i] += emb[i];
+      }
+      planetCentroids.set(
+        planet.id,
+        sum.map((v) => v / localNotes.length),
+      );
+    }
+
+    if (planetCentroids.size > 0) {
+      for (const note of allIndexed) {
+        const noteEmb = JSON.parse(note.embedding) as number[];
+        let bestPlanet = note.planet_id;
+        let bestSim = -1;
+
+        for (const [pid, centroid] of planetCentroids) {
+          const sim = cosineSimilarity(noteEmb, centroid);
+          if (sim > bestSim) {
+            bestSim = sim;
+            bestPlanet = pid;
+          }
+        }
+
+        if (bestPlanet !== note.planet_id && bestSim > 0.5) {
+          db.prepare("UPDATE notes SET planet_id = ? WHERE id = ?").run(
+            bestPlanet,
+            note.id,
+          );
+          console.log(
+            `[Aggregator] Reassigned note ${note.id} → planet ${bestPlanet}`,
+          );
+        }
+      }
+    }
+  }
+
+  // 6. Riassegna note in attesa (planet_id = NULL) al pianeta più simile
+  const pendingNotes = db
+    .prepare(`SELECT id, text FROM notes WHERE planet_id IS NULL LIMIT 50`)
+    .all() as { id: string; text: string }[];
+
+  if (pendingNotes.length > 0 && planetCentroids.size > 0) {
+    for (const pn of pendingNotes) {
+      const emb = await generateEmbedding(pn.text);
+      let bestPlanet: string | null = null;
+      let bestSim = -1;
+
+      for (const [pid, centroid] of planetCentroids) {
+        const sim = cosineSimilarity(emb.values, centroid);
+        if (sim > 0.5 && sim > bestSim) {
+          bestSim = sim;
+          bestPlanet = pid;
+        }
+      }
+
+      if (bestPlanet) {
+        const noteEmb = JSON.stringify(emb.values);
+        db.prepare(
+          "UPDATE notes SET planet_id = ?, embedding = ?, etere_indexed = 1 WHERE id = ?",
+        ).run(bestPlanet, noteEmb, pn.id);
+        console.log(
+          `[Aggregator] Assigned pending note ${pn.id} → planet ${bestPlanet}`,
+        );
       }
     }
   }

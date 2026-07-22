@@ -134,6 +134,12 @@ export function deletePlanet(planetId: string): void {
   db.pragma("foreign_keys = ON");
 }
 
+export function moveNote(noteId: string, targetPlanetId: string): void {
+  getDb()
+    .prepare("UPDATE notes SET planet_id = ? WHERE id = ?")
+    .run(targetPlanetId, noteId);
+}
+
 export async function checkAndQueueEvolution(planet: Planet): Promise<Planet> {
   const evolved = checkEvolution(planet);
   if (evolved.stage !== planet.stage) {

@@ -108,31 +108,82 @@ export async function analyzeImage(
 const URL_SYSTEM_PROMPT = `Sei un sistema di estrazione cognitiva per un'app ADHD.
 Analizza il contenuto di questa pagina web e rispondi SOLO con JSON valido:
 {
-  "has_structured_content": true,
+  "title": "titolo della pagina, max 10 parole",
+  "description": "descrizione del contenuto in 2-3 frasi, cosa c'è di importante da ricordare, max 400 caratteri",
   "content_type": "article|product|recipe|tool|research|news|video|map_location|other",
-  "extracted_text": "idea principale / cosa è importante ricordare, max 200 caratteri",
+  "extracted_text": "idea principale in 1 frase, max 200 caratteri",
+  "tags": ["tag1", "tag2", "tag3"],
   "intent_hint": "cosa l'utente probabilmente vuole fare con questa info",
   "planet_hint": "tema principale in una parola",
-  "confidence": 0.9
+  "confidence": 0.0-1.0
 }`;
 
 export async function analyzeUrl(
   url: string,
-): Promise<MultimodalResult & { source_url: string }> {
+): Promise<
+  MultimodalResult & {
+    source_url: string;
+    description?: string;
+    title?: string;
+    tags?: string[];
+  }
+> {
   try {
     const pageRes = await fetch(url, {
       headers: { "User-Agent": "MIRROR/1.0 (cognitive capture agent)" },
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(10000),
     });
     const html = await pageRes.text();
 
-    const textContent = html
+    const title = html.match(/<title[^>]*>([^<]+)<\/title>/i)?.[1] ?? "";
+    const metaDesc =
+      html.match(
+        /<meta\s+name=["']description["'][^>]*content=["']([^"']+)["']/i,
+      )?.[1] ?? "";
+    const ogTitle =
+      html.match(
+        /<meta\s+property=["']og:title["'][^>]*content=["']([^"']+)["']/i,
+      )?.[1] ?? "";
+    const ogDesc =
+      html.match(
+        /<meta\s+property=["']og:description["'][^>]*content=["']([^"']+)["']/i,
+      )?.[1] ?? "";
+    const siteName =
+      html.match(
+        /<meta\s+property=["']og:site_name["'][^>]*content=["']([^"']+)["']/i,
+      )?.[1] ?? "";
+
+    const paragraphs: string[] = [];
+    const pRegex = /<p[^>]*>([\s\S]*?)<\/p>/gi;
+    let match;
+    while ((match = pRegex.exec(html)) !== null && paragraphs.length < 5) {
+      const txt = match[1]
+        .replace(/<[^>]+>/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      if (txt.length > 30) paragraphs.push(txt);
+    }
+
+    const cleanText = html
       .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, "")
       .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, "")
       .replace(/<[^>]+>/g, " ")
       .replace(/\s+/g, " ")
       .trim()
-      .slice(0, 3000);
+      .slice(0, 6000);
+
+    const structuredContent = [
+      `Titolo: ${ogTitle || title}`,
+      metaDesc ? `Meta descrizione: ${metaDesc}` : "",
+      ogDesc ? `OG descrizione: ${ogDesc}` : "",
+      siteName ? `Sito: ${siteName}` : "",
+      paragraphs.length > 0 ? `Contenuto:\n${paragraphs.join("\n")}` : "",
+      cleanText.length > 0
+        ? `\nTesto completo (primi 6000 caratteri):\n${cleanText.slice(0, 3000)}`
+        : "",
+    ]
+      .filter(Boolean)
+      .join("\n\n");
 
     const response = await getClient().chat.completions.create({
       model: config.opencode.model,
@@ -140,16 +191,27 @@ export async function analyzeUrl(
         { role: "system", content: URL_SYSTEM_PROMPT },
         {
           role: "user",
-          content: `URL: ${url}\n\nContenuto pagina:\n${textContent}`,
+          content: `URL: ${url}\n\n${structuredContent}`,
         },
       ],
-      max_tokens: 250,
-      temperature: 0.1,
+      max_tokens: 500,
+      temperature: 0.2,
     });
 
     const raw = response.choices[0]?.message?.content ?? "{}";
     const parsed = JSON.parse(raw);
-    return { ...parsed, source_url: url };
+    return {
+      has_structured_content: true,
+      content_type: parsed.content_type ?? "other",
+      extracted_text: parsed.extracted_text ?? `Link salvato: ${url}`,
+      description: parsed.description ?? parsed.extracted_text ?? "",
+      title: parsed.title ?? (ogTitle || title),
+      tags: parsed.tags ?? [],
+      intent_hint: parsed.intent_hint ?? "ricordare questa pagina",
+      planet_hint: parsed.planet_hint ?? "generico",
+      confidence: parsed.confidence ?? 0.5,
+      source_url: url,
+    };
   } catch {
     return {
       has_structured_content: true,

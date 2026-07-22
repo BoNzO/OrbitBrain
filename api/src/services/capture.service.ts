@@ -2,13 +2,18 @@ import { randomUUID } from "crypto";
 import { getDb } from "../db/client.js";
 import { interpretCapture } from "../agents/interpretation.agent.js";
 import {
+  generateEmbedding,
+  cosineSimilarity,
+} from "../agents/embedding.agent.js";
+import {
   getAllPlanets,
   createPlanet,
-  findBestPlanetMatch,
   incrementPlanetMass,
   checkEvolution,
 } from "./planet.service.js";
 import type { Capture, CaptureSource, Planet } from "../types.js";
+
+const ASSIGN_THRESHOLD = 0.5;
 
 interface ProcessCaptureInput {
   rawText: string;
@@ -24,6 +29,56 @@ interface ProcessCaptureResult {
   evolved: boolean;
 }
 
+function computePlanetCentroids(): Map<string, number[]> {
+  const db = getDb();
+  const rows = db
+    .prepare(
+      `SELECT n.planet_id, n.embedding FROM notes n
+       WHERE n.planet_id IS NOT NULL AND n.embedding IS NOT NULL`,
+    )
+    .all() as { planet_id: string; embedding: string }[];
+
+  const accum = new Map<string, { sum: number[]; count: number }>();
+
+  for (const row of rows) {
+    const emb: number[] = JSON.parse(row.embedding);
+    let entry = accum.get(row.planet_id);
+    if (!entry) {
+      entry = { sum: new Array(emb.length).fill(0), count: 0 };
+      accum.set(row.planet_id, entry);
+    }
+    for (let i = 0; i < emb.length; i++) entry.sum[i] += emb[i];
+    entry.count++;
+  }
+
+  const centroids = new Map<string, number[]>();
+  for (const [pid, { sum, count }] of accum) {
+    centroids.set(
+      pid,
+      sum.map((v) => v / count),
+    );
+  }
+  return centroids;
+}
+
+function findBestPlanetByEmbedding(
+  noteEmbedding: number[],
+  centroids: Map<string, number[]>,
+  planets: Planet[],
+): { planet: Planet; similarity: number } | null {
+  let best: { planet: Planet; similarity: number } | null = null;
+
+  for (const planet of planets) {
+    const centroid = centroids.get(planet.id);
+    if (!centroid) continue;
+    const sim = cosineSimilarity(noteEmbedding, centroid);
+    if (sim >= ASSIGN_THRESHOLD && (!best || sim > best.similarity)) {
+      best = { planet, similarity: sim };
+    }
+  }
+  return best;
+}
+
 export async function processCapture(
   input: ProcessCaptureInput,
 ): Promise<ProcessCaptureResult> {
@@ -35,10 +90,8 @@ export async function processCapture(
   if (interpretation.needs_clarification) {
     const captureId = randomUUID();
     db.prepare(
-      `
-      INSERT INTO captures (id, raw_text, source, clarification_asked, clarification_text)
-      VALUES (?, ?, ?, 1, ?)
-    `,
+      `INSERT INTO captures (id, raw_text, source, clarification_asked, clarification_text)
+       VALUES (?, ?, ?, 1, ?)`,
     ).run(
       captureId,
       input.rawText,
@@ -57,69 +110,105 @@ export async function processCapture(
     };
   }
 
-  let planet: Planet;
+  const noteEmbedding = await generateEmbedding(interpretation.content);
+  const centroids = computePlanetCentroids();
+
+  let planet: Planet | null = null;
+  let evolved = false;
+
   if (planets.length === 0) {
     planet = createPlanet(interpretation.planet_hint ?? "Primo Mondo", false);
-  } else if (interpretation.planet_hint) {
-    planet =
-      findBestPlanetMatch(interpretation.planet_hint, planets) ?? planets[0];
   } else {
-    planet = planets[0];
+    const match = findBestPlanetByEmbedding(
+      noteEmbedding.values,
+      centroids,
+      planets,
+    );
+    if (match) {
+      planet = match.planet;
+    }
   }
 
   const noteId = randomUUID();
-  db.prepare(
-    `
-    INSERT INTO notes (id, planet_id, text, source)
-    VALUES (?, ?, ?, ?)
-  `,
-  ).run(noteId, planet.id, interpretation.content, "capture");
 
-  const captureId = randomUUID();
-  db.prepare(
-    `
-    INSERT INTO captures (id, raw_text, audio_transcript, source, planet_id, note_id,
-      interpreted_type, interpreted_content)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-  `,
-  ).run(
-    captureId,
-    input.rawText,
-    input.audioTranscript ?? null,
-    input.source,
-    planet.id,
-    noteId,
-    interpretation.type,
-    interpretation.content,
-  );
-
-  if (interpretation.type === "intent") {
+  if (planet) {
     db.prepare(
-      `
-      INSERT INTO intents (id, planet_id, text, urgency, source_capture_id)
-      VALUES (?, ?, ?, ?, ?)
-    `,
+      `INSERT INTO notes (id, planet_id, text, embedding, etere_indexed, source)
+       VALUES (?, ?, ?, ?, 1, ?)`,
     ).run(
-      randomUUID(),
+      noteId,
       planet.id,
       interpretation.content,
-      interpretation.urgency ?? "indefinito",
-      captureId,
+      JSON.stringify(noteEmbedding.values),
+      "capture",
     );
+
+    const captureId = randomUUID();
+    db.prepare(
+      `INSERT INTO captures (id, raw_text, audio_transcript, source, planet_id, note_id, interpreted_type, interpreted_content)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).run(
+      captureId,
+      input.rawText,
+      input.audioTranscript ?? null,
+      input.source,
+      planet.id,
+      noteId,
+      interpretation.type,
+      interpretation.content,
+    );
+
+    if (interpretation.type === "intent") {
+      db.prepare(
+        `INSERT INTO intents (id, planet_id, text, urgency, source_capture_id)
+         VALUES (?, ?, ?, ?, ?)`,
+      ).run(
+        randomUUID(),
+        planet.id,
+        interpretation.content,
+        interpretation.urgency ?? "indefinito",
+        captureId,
+      );
+    }
+
+    incrementPlanetMass(planet.id);
+    const updatedPlanet = { ...planet, mass: planet.mass + 1 };
+    const evolvedPlanet = checkEvolution(updatedPlanet);
+    evolved = evolvedPlanet.stage !== planet.stage;
+    planet = evolvedPlanet;
+
+    const capture = db
+      .prepare("SELECT * FROM captures WHERE id = ?")
+      .get(captureId) as Capture;
+    return { capture, planet, needsClarification: false, evolved };
+  } else {
+    db.prepare(
+      `INSERT INTO notes (id, planet_id, text, embedding, etere_indexed, source)
+       VALUES (?, ?, ?, ?, 1, ?)`,
+    ).run(
+      noteId,
+      null,
+      interpretation.content,
+      JSON.stringify(noteEmbedding.values),
+      "capture",
+    );
+
+    const captureId = randomUUID();
+    db.prepare(
+      `INSERT INTO captures (id, raw_text, audio_transcript, source, interpreted_type, interpreted_content)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+    ).run(
+      captureId,
+      input.rawText,
+      input.audioTranscript ?? null,
+      input.source,
+      interpretation.type,
+      interpretation.content,
+    );
+
+    const capture = db
+      .prepare("SELECT * FROM captures WHERE id = ?")
+      .get(captureId) as Capture;
+    return { capture, planet: null, needsClarification: false, evolved: false };
   }
-
-  incrementPlanetMass(planet.id);
-  const updatedPlanet = { ...planet, mass: planet.mass + 1 };
-  const evolvedPlanet = checkEvolution(updatedPlanet);
-  const evolved = evolvedPlanet.stage !== planet.stage;
-
-  const capture = db
-    .prepare("SELECT * FROM captures WHERE id = ?")
-    .get(captureId) as Capture;
-  return {
-    capture,
-    planet: evolvedPlanet,
-    needsClarification: false,
-    evolved,
-  };
 }

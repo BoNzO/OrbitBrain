@@ -35,6 +35,11 @@ export const api = {
         method: "PATCH",
         body: JSON.stringify({ planet_id: targetPlanetId }),
       }),
+    moveNote: (planetId: string, noteId: string, targetPlanetId: string) =>
+      fetchApi(`/planets/${planetId}/notes/${noteId}/move`, {
+        method: "PATCH",
+        body: JSON.stringify({ planet_id: targetPlanetId }),
+      }),
     portaOggi: (id: string) =>
       fetchApi(`/planets/${id}/porta-oggi`, { method: "POST" }),
   },

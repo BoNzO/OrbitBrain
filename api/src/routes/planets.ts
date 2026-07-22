@@ -4,6 +4,7 @@ import {
   getPlanetById,
   confirmPlanet,
   deletePlanet,
+  moveNote,
 } from "../services/planet.service.js";
 import { portaOggi } from "../services/surface.service.js";
 import { getDb } from "../db/client.js";
@@ -68,6 +69,14 @@ export async function planetsRoutes(app: FastifyInstance) {
     getDb()
       .prepare("UPDATE intents SET planet_id = ? WHERE id = ?")
       .run(req.body.planet_id, req.params.intentId);
+    return reply.send({ success: true });
+  });
+
+  app.patch<{
+    Params: { id: string; noteId: string };
+    Body: { planet_id: string };
+  }>("/planets/:id/notes/:noteId/move", async (req, reply) => {
+    moveNote(req.params.noteId, req.body.planet_id);
     return reply.send({ success: true });
   });
 }

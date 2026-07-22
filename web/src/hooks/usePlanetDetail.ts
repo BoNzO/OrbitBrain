@@ -19,9 +19,12 @@ export function usePlanetDetail(id: string) {
     api.planets.intents(id),
   );
 
-  const { data: notes, isLoading: loadingNotes } = useSWR<Note[]>(
-    id ? `/planets/${id}/notes` : null,
-    () => api.planets.notes(id),
+  const {
+    data: notes,
+    isLoading: loadingNotes,
+    mutate: mutateNotes,
+  } = useSWR<Note[]>(id ? `/planets/${id}/notes` : null, () =>
+    api.planets.notes(id),
   );
 
   const completeIntent = async (intentId: string) => {
@@ -42,5 +45,6 @@ export function usePlanetDetail(id: string) {
     completeIntent,
     snoozeIntent,
     mutate: mutatePlanet,
+    mutateNotes,
   };
 }

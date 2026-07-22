@@ -17,8 +17,15 @@ type Tab = "intents" | "note" | "separa";
 export default function PlanetDetailPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const { planet, intents, notes, isLoading, completeIntent, snoozeIntent } =
-    usePlanetDetail(id);
+  const {
+    planet,
+    intents,
+    notes,
+    isLoading,
+    completeIntent,
+    snoozeIntent,
+    mutateNotes,
+  } = usePlanetDetail(id);
   const { planets } = usePlanets();
   const [activeTab, setActiveTab] = useState<Tab>("intents");
   const [wantDelete, setWantDelete] = useState(false);
@@ -154,7 +161,14 @@ export default function PlanetDetailPage() {
             />
           )}
 
-          {activeTab === "note" && <PlanetNotesList notes={notes} />}
+          {activeTab === "note" && (
+            <PlanetNotesList
+              notes={notes}
+              currentPlanetId={planet.id}
+              allPlanets={planets}
+              onMove={mutateNotes}
+            />
+          )}
 
           {activeTab === "separa" && (
             <div className="flex flex-col items-center gap-6 py-8">
