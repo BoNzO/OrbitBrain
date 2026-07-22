@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useEffect, useState } from "react";
+import { useRef, useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { useCapture } from "@/hooks/useCapture";
@@ -8,7 +8,7 @@ import { CaptureField } from "@/components/capture/CaptureField";
 import { NavBar } from "@/components/ui/NavBar";
 import { api } from "@/lib/api";
 
-const LOADING_MESSAGES = [
+const URL_LOADING_MSGS = [
   "◌ Navigo nella pagina...",
   "◈ Leggo il contenuto...",
   "◎ Analizzo il tema...",
@@ -17,54 +17,125 @@ const LOADING_MESSAGES = [
   "✦ Quasi fatto...",
 ];
 
+const IMAGE_LOADING_MSGS = [
+  "◌ Analizzo l'immagine...",
+  "◎ Identifico il contenuto...",
+  "◇ Estraggo il testo...",
+  "☆ Comprendo il contesto...",
+  "✦ Creo la nota...",
+];
+
+type ProcessingState = "idle" | "uploading_image" | "analyzing_link" | "done";
+
 export default function CapturePage() {
   const { submit, sending, captureState } = useCapture();
   const router = useRouter();
   const haptic = useHaptic();
   const fileRef = useRef<HTMLInputElement>(null);
+  const [processingState, setProcessingState] =
+    useState<ProcessingState>("idle");
   const [msgIdx, setMsgIdx] = useState(0);
+  const [lastSkipped, setLastSkipped] = useState(false);
+
+  const messages =
+    processingState === "analyzing_link"
+      ? URL_LOADING_MSGS
+      : IMAGE_LOADING_MSGS;
 
   useEffect(() => {
-    if (captureState !== "analyzing_link" && captureState !== "done") {
+    if (processingState === "idle") {
       setMsgIdx(0);
       return;
     }
-    if (captureState === "done") {
-      const t = setTimeout(() => router.push("/solar-system"), 800);
+    if (processingState === "done") {
+      const t = setTimeout(() => {
+        setProcessingState("idle");
+        router.push("/solar-system");
+      }, 1200);
       return () => clearTimeout(t);
     }
     const interval = setInterval(() => {
-      setMsgIdx((i) => Math.min(i + 1, LOADING_MESSAGES.length - 1));
+      setMsgIdx((i) => Math.min(i + 1, messages.length - 1));
     }, 2500);
     return () => clearInterval(interval);
-  }, [captureState, router]);
+  }, [processingState, router, messages.length]);
 
   async function handleSubmit(rawText: string) {
     await submit(rawText);
+    // L'overlay URL è gestito da captureState in useCapture
     if (captureState !== "analyzing_link") {
       router.push("/solar-system");
     }
   }
 
-  async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  // Overlay per URL (gestito da useCapture)
+  useEffect(() => {
+    if (captureState === "analyzing_link") setProcessingState("analyzing_link");
+    else if (captureState === "done") setProcessingState("done");
+    else if (captureState === "idle" && processingState === "analyzing_link")
+      setProcessingState("idle");
+  }, [captureState]);
 
-    const reader = new FileReader();
-    reader.onloadend = async () => {
-      const base64 = (reader.result as string).split(",")[1];
+  const processImage = useCallback(
+    async (base64: string, mimeType: string) => {
+      setProcessingState("uploading_image");
       haptic.medium();
-      const result = (await api.captures.createFromImage({
-        imageBase64: base64,
-        mimeType: file.type,
-        source: "share",
-      })) as { skipped?: boolean };
-      if (!result.skipped) {
-        setTimeout(() => router.push("/solar-system"), 800);
+      try {
+        const result = (await api.captures.createFromImage({
+          imageBase64: base64,
+          mimeType,
+          source: "screenshot",
+        })) as { skipped?: boolean };
+        setLastSkipped(!!result.skipped);
+        if (!result.skipped) {
+          setProcessingState("done");
+        } else {
+          haptic.light();
+          setProcessingState("idle");
+        }
+      } catch {
+        setProcessingState("idle");
+      }
+    },
+    [haptic],
+  );
+
+  const handleFileUpload = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64 = (reader.result as string).split(",")[1];
+        processImage(base64, file.type);
+      };
+      reader.readAsDataURL(file);
+    },
+    [processImage],
+  );
+
+  useEffect(() => {
+    const handlePaste = (e: ClipboardEvent) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of Array.from(items)) {
+        if (item.type.startsWith("image/")) {
+          e.preventDefault();
+          const file = item.getAsFile();
+          if (!file) continue;
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const base64 = (reader.result as string).split(",")[1];
+            processImage(base64, file.type);
+          };
+          reader.readAsDataURL(file);
+          return;
+        }
       }
     };
-    reader.readAsDataURL(file);
-  }
+    document.addEventListener("paste", handlePaste);
+    return () => document.removeEventListener("paste", handlePaste);
+  }, [processImage]);
 
   return (
     <main className="min-h-dvh bg-void-950 pb-24">
@@ -73,7 +144,7 @@ export default function CapturePage() {
           cattura
         </h1>
         <p className="font-body text-blue-700/40 text-xs mt-1">
-          Un pensiero, un&apos;idea, un link, una foto
+          Testo, link, screenshot — anche incolla direttamente
         </p>
       </div>
 
@@ -81,15 +152,15 @@ export default function CapturePage() {
         <CaptureField
           onSubmit={handleSubmit}
           sending={sending}
-          placeholder="Cosa hai in mente? Puoi anche incollare un link..."
+          placeholder="Cosa hai in mente? Puoi anche incollare un link o uno screenshot..."
         />
       </div>
 
-      <div className="px-4 mt-4 flex justify-center">
+      <div className="px-4 mt-5 flex justify-center gap-4">
         <label
-          className="w-14 h-14 rounded-full border border-blue-900/30
-            bg-void-800/30 text-blue-600 hover:text-blue-400 transition-colors
-            flex items-center justify-center cursor-pointer text-xl"
+          className="w-14 h-14 rounded-full border border-blue-900/30 bg-void-800/30
+          text-blue-600 hover:text-blue-400 transition-colors flex items-center justify-center cursor-pointer text-xl"
+          title="Carica screenshot o foto"
         >
           <input
             ref={fileRef}
@@ -100,61 +171,60 @@ export default function CapturePage() {
           />
           ◫
         </label>
+        <div className="flex items-center text-blue-800 text-xs font-body">
+          oppure incolla (⌘V)
+        </div>
       </div>
 
+      {/* Overlay processing */}
       <AnimatePresence>
-        {captureState === "analyzing_link" && (
+        {processingState !== "idle" && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 bg-void-950/90 backdrop-blur-sm z-50 flex flex-col items-center justify-center gap-6"
           >
-            <motion.div
-              key={msgIdx}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="font-display text-blue-300 text-lg tracking-widest flex items-center gap-3"
-            >
-              <span className="animate-pulse text-blue-400">
-                {LOADING_MESSAGES[msgIdx].split(" ")[0]}
-              </span>
-              <span>{LOADING_MESSAGES[msgIdx].slice(2)}</span>
-            </motion.div>
-
-            <div className="w-48 h-0.5 bg-void-700 rounded-full overflow-hidden">
-              <motion.div
-                className="h-full bg-blue-500/60 rounded-full"
-                animate={{
-                  width: ["0%", "30%", "60%", "85%", "95%"],
-                }}
-                transition={{
-                  duration: 10,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-              />
-            </div>
-          </motion.div>
-        )}
-        {captureState === "done" && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-void-950/90 backdrop-blur-sm z-50 flex flex-col items-center justify-center gap-4"
-          >
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ type: "spring", stiffness: 300 }}
-              className="text-5xl text-blue-400"
-            >
-              ◈
-            </motion.div>
-            <p className="font-display text-blue-400/70 text-sm tracking-widest">
-              Nota arricchita
-            </p>
+            {processingState === "done" ? (
+              <>
+                <motion.div
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: "spring", stiffness: 300 }}
+                  className="text-5xl text-blue-400"
+                >
+                  ◈
+                </motion.div>
+                <p className="font-display text-blue-400/70 text-sm tracking-widest">
+                  {lastSkipped ? "Nessun contenuto rilevato" : "Nota creata"}
+                </p>
+              </>
+            ) : (
+              <>
+                <motion.div
+                  key={msgIdx}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="font-display text-blue-300 text-lg tracking-widest flex items-center gap-3"
+                >
+                  <span className="animate-pulse text-blue-400">
+                    {messages[msgIdx].split(" ")[0]}
+                  </span>
+                  <span>{messages[msgIdx].slice(2)}</span>
+                </motion.div>
+                <div className="w-48 h-0.5 bg-void-700 rounded-full overflow-hidden">
+                  <motion.div
+                    className="h-full bg-blue-500/60 rounded-full"
+                    animate={{ width: ["0%", "30%", "60%", "85%", "95%"] }}
+                    transition={{
+                      duration: 10,
+                      repeat: Infinity,
+                      ease: "easeInOut",
+                    }}
+                  />
+                </div>
+              </>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
