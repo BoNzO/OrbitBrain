@@ -20,12 +20,10 @@ export default function SurfacePage() {
     slotsMente,
     snooze,
     complete: completeIntent,
-    sendFeedback,
   } = useDailySurface();
   const { planets } = usePlanets();
   const eclipse = useEclipseMode();
   const haptic = useHaptic();
-  const [feedbackSent, setFeedbackSent] = useState(false);
 
   function getPlanetGlow(planetId: string): string {
     return (
@@ -148,33 +146,6 @@ export default function SurfacePage() {
         backContent={backContent}
         className="mx-0"
       />
-
-      {!feedbackSent && surface && (
-        <div className="px-4 pt-6 border-t border-blue-900/10 mt-6">
-          <p className="font-body text-blue-700 text-xs text-center mb-3">
-            com&apos;è andata oggi?
-          </p>
-          <div className="flex gap-2 justify-center">
-            {[
-              { key: "centrata", label: "👌" },
-              { key: "alcune_mancanze", label: "🤔" },
-              { key: "off_today", label: "😕" },
-            ].map(({ key, label }) => (
-              <button
-                key={key}
-                onClick={() => {
-                  sendFeedback(key);
-                  setFeedbackSent(true);
-                }}
-                className="text-2xl px-4 py-2 rounded-xl border border-blue-900/20
-                  hover:border-blue-700/40 transition-colors"
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
 
       {eclipsedPlanet && (
         <EclipseOverlay
