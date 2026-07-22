@@ -10,6 +10,7 @@ interface Props {
   currentPlanetId?: string;
   allPlanets?: Planet[];
   onMutate?: () => void;
+  planetGlow?: string;
 }
 
 const SOURCE_LABELS: Record<string, string> = {
@@ -24,6 +25,7 @@ export function PlanetNotesList({
   currentPlanetId,
   allPlanets,
   onMutate,
+  planetGlow = "#1a3a8e",
 }: Props) {
   const [movingNote, setMovingNote] = useState<string | null>(null);
   const [editingNote, setEditingNote] = useState<{
@@ -95,7 +97,11 @@ export function PlanetNotesList({
             </div>
           ) : (
             <div
-              className="px-4 py-3 rounded-xl border border-blue-900/10 bg-void-800/20"
+              className="px-4 py-3 rounded-xl border-l-2 border-blue-900/10 bg-void-800/20"
+              style={{
+                borderLeftColor: planetGlow,
+                boxShadow: `0 0 6px ${planetGlow}22`,
+              }}
               onClick={() => {
                 const now = Date.now();
                 if (now - lastClickRef.current < 350) {

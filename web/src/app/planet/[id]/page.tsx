@@ -167,6 +167,7 @@ export default function PlanetDetailPage() {
               currentPlanetId={planet.id}
               allPlanets={planets}
               onMutate={mutateNotes}
+              planetGlow={glowColor}
             />
           )}
 
