@@ -145,7 +145,9 @@ export function updateNote(noteId: string, text: string): void {
 }
 
 export function deleteNote(noteId: string): void {
-  getDb().prepare("DELETE FROM notes WHERE id = ?").run(noteId);
+  const db = getDb();
+  db.prepare("UPDATE captures SET note_id = NULL WHERE note_id = ?").run(noteId);
+  db.prepare("DELETE FROM notes WHERE id = ?").run(noteId);
 }
 
 export async function checkAndQueueEvolution(planet: Planet): Promise<Planet> {
