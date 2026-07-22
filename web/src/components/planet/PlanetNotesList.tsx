@@ -96,13 +96,17 @@ export function PlanetNotesList({
           ) : (
             <div
               className="px-4 py-3 rounded-xl border border-blue-900/10 bg-void-800/20"
-              onDoubleClick={() => setDetailNote(note)}
+              onClick={() => {
+                const now = Date.now();
+                if (now - lastClickRef.current < 350) {
+                  setDetailNote(note);
+                }
+                lastClickRef.current = now;
+              }}
               onPointerDown={() => {
                 if (!allPlanets) return;
                 const t = setTimeout(() => setMovingNote(note.id), 600);
-                document.addEventListener("pointerup", () => clearTimeout(t), {
-                  once: true,
-                });
+                document.addEventListener("pointerup", () => clearTimeout(t), { once: true });
               }}
               onContextMenu={(e) => {
                 e.preventDefault();
