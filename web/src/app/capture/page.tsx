@@ -36,6 +36,7 @@ export default function CapturePage() {
     useState<ProcessingState>("idle");
   const [msgIdx, setMsgIdx] = useState(0);
   const [lastSkipped, setLastSkipped] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
 
   const messages =
     processingState === "analyzing_link"
@@ -138,7 +139,7 @@ export default function CapturePage() {
   }, [processImage]);
 
   return (
-    <main className="min-h-dvh bg-void-950 pb-24">
+    <main className="min-h-dvh bg-void-950 pb-24 flex flex-col">
       <div className="px-6 pt-14 pb-6">
         <h1 className="font-display text-blue-300/30 text-xs tracking-[0.4em] uppercase">
           cattura
@@ -175,6 +176,35 @@ export default function CapturePage() {
           oppure incolla (⌘V)
         </div>
       </div>
+
+      {/* Drop zone per immagini */}
+      <div
+        className={`flex-1 px-4 ${isDragging ? "opacity-50" : ""}`}
+        onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+        onDragLeave={() => setIsDragging(false)}
+        onDrop={async (e) => {
+          e.preventDefault();
+          setIsDragging(false);
+          const file = e.dataTransfer.files[0];
+          if (file && file.type.startsWith("image/")) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              const base64 = (reader.result as string).split(",")[1];
+              processImage(base64, file.type);
+            };
+            reader.readAsDataURL(file);
+          }
+        }}
+      >
+        {/* Overlay trascinamento */}
+        {isDragging && (
+          <div className="fixed inset-0 z-40 flex items-center justify-center pointer-events-none">
+            <div className="rounded-3xl border-2 border-dashed border-blue-500/60 bg-blue-900/10 px-12 py-16 backdrop-blur-sm">
+              <p className="font-display text-blue-300 text-lg tracking-widest">◫</p>
+              <p className="font-body text-blue-400/70 text-sm mt-2">Rilascia l'immagine qui</p>
+            </div>
+          </div>
+        )}
 
       {/* Overlay processing */}
       <AnimatePresence>
@@ -228,6 +258,7 @@ export default function CapturePage() {
           </motion.div>
         )}
       </AnimatePresence>
+      </div>
 
       <NavBar />
     </main>
