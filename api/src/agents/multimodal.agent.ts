@@ -226,6 +226,21 @@ export async function analyzeUrl(url: string): Promise<
 
     const hasRealContent = paragraphs.length > 0 || cleanText.length > 100;
 
+    if (!hasRealContent && !html) {
+      return {
+        has_structured_content: true,
+        content_type: "other",
+        extracted_text: url,
+        description: `Link a ${domain} (il sito ha bloccato la richiesta automatica)`,
+        title: domain,
+        tags: [domain.replace("www.", "")],
+        intent_hint: "ricordare questa pagina",
+        planet_hint: "generico",
+        confidence: 0.5,
+        source_url: url,
+      };
+    }
+
     if (!hasRealContent && !title) {
       return {
         has_structured_content: true,
