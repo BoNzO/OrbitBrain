@@ -1,8 +1,9 @@
 "use client";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Note, Planet } from "@/lib/types";
 import { api } from "@/lib/api";
+import { NoteDetailModal } from "./NoteDetailModal";
 
 interface Props {
   notes: Note[];
@@ -30,6 +31,8 @@ export function PlanetNotesList({
     text: string;
   } | null>(null);
   const [deletingNote, setDeletingNote] = useState<string | null>(null);
+  const [detailNote, setDetailNote] = useState<Note | null>(null);
+  const lastClickRef = useRef<number>(0);
 
   if (notes.length === 0) {
     return (
@@ -93,6 +96,7 @@ export function PlanetNotesList({
           ) : (
             <div
               className="px-4 py-3 rounded-xl border border-blue-900/10 bg-void-800/20"
+              onDoubleClick={() => setDetailNote(note)}
               onPointerDown={() => {
                 if (!allPlanets) return;
                 const t = setTimeout(() => setMovingNote(note.id), 600);
@@ -218,6 +222,33 @@ export function PlanetNotesList({
           </motion.div>
         )}
       </AnimatePresence>
+
+      {detailNote && (
+        <NoteDetailModal
+          note={detailNote}
+          planets={allPlanets}
+          currentPlanetId={currentPlanetId}
+          onClose={() => setDetailNote(null)}
+          onEdit={async (noteId, text) => {
+            if (!currentPlanetId) return;
+            await api.planets.updateNote(currentPlanetId, noteId, text);
+            setDetailNote(null);
+            onMutate?.();
+          }}
+          onDelete={async (noteId) => {
+            if (!currentPlanetId) return;
+            await api.planets.deleteNote(currentPlanetId, noteId);
+            setDetailNote(null);
+            onMutate?.();
+          }}
+          onMove={async (noteId, targetPlanetId) => {
+            if (!currentPlanetId) return;
+            await api.planets.moveNote(currentPlanetId, noteId, targetPlanetId);
+            setDetailNote(null);
+            onMutate?.();
+          }}
+        />
+      )}
     </div>
   );
 }
