@@ -22,7 +22,7 @@ export function RotatingPhrase() {
   return (
     <p
       key={index}
-      className="font-body text-blue-600/60 text-sm animate-[fadeIn_1s_ease] transition-opacity"
+      className="font-body text-brand-500/60 text-sm animate-[fadeIn_1s_ease] transition-opacity"
     >
       {PHRASES[index]}
     </p>

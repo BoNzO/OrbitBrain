@@ -52,17 +52,17 @@ export function NoteDetailModal({
       <motion.div
         initial={{ opacity: 0, scale: 0.96, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        className="w-full max-w-md bg-void-800 rounded-2xl border border-blue-900/30 overflow-hidden"
+        className="w-full max-w-md bg-void-800 rounded-2xl border border-void-700/30 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-blue-900/15">
+        <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-void-700/15">
           <div>
             {currentPlanet && (
-              <span className="font-display text-blue-500 text-xs tracking-widest">
+              <span className="font-display text-brand-500 text-xs tracking-widest">
                 {currentPlanet.name}
               </span>
             )}
-            <p className="font-body text-blue-800 text-[10px] mt-0.5">
+            <p className="font-body text-gray-600 text-[10px] mt-0.5">
               {note.original_date
                 ? new Date(note.original_date).toLocaleDateString("it-IT", {
                     day: "numeric",
@@ -80,7 +80,7 @@ export function NoteDetailModal({
           </div>
           <button
             onClick={onClose}
-            className="text-blue-700 hover:text-blue-400 text-lg leading-none"
+            className="text-gray-500 hover:text-brand-400 text-lg leading-none"
           >
             ×
           </button>
@@ -92,7 +92,7 @@ export function NoteDetailModal({
               value={editText}
               onChange={(e) => setEditText(e.target.value)}
               rows={6}
-              className="w-full bg-void-900/50 border border-blue-900/30 rounded-xl px-3 py-2 text-blue-100 text-sm focus:outline-none resize-none"
+              className="w-full bg-void-900/50 border border-void-700/30 rounded-xl px-3 py-2 text-blue-100 text-sm focus:outline-none resize-none"
               autoFocus
             />
           ) : (
@@ -111,7 +111,7 @@ export function NoteDetailModal({
                     setEditing(true);
                     setEditText(note.text);
                   }}
-                  className="font-body text-blue-600 text-xs hover:text-blue-400 px-2 py-1 border border-blue-800/40 rounded-lg"
+                  className="font-body text-brand-400 text-xs hover:text-brand-400 px-2 py-1 border border-brand-800/20 rounded-lg"
                 >
                   ✎ modifica
                 </button>
@@ -124,7 +124,7 @@ export function NoteDetailModal({
                 {planets && planets.length > 1 && (
                   <button
                     onClick={() => setShowMove(true)}
-                    className="font-body text-blue-600 text-xs hover:text-blue-400 px-2 py-1 border border-blue-800/40 rounded-lg"
+                    className="font-body text-brand-400 text-xs hover:text-brand-400 px-2 py-1 border border-brand-800/20 rounded-lg"
                   >
                     ⇄ sposta
                   </button>
@@ -135,13 +135,13 @@ export function NoteDetailModal({
               <div className="flex gap-2">
                 <button
                   onClick={() => setEditing(false)}
-                  className="font-body text-blue-800 text-xs hover:text-blue-600 px-2 py-1"
+                  className="font-body text-gray-600 text-xs hover:text-brand-400 px-2 py-1"
                 >
                   annulla
                 </button>
                 <button
                   onClick={handleSave}
-                  className="font-body text-blue-400 text-xs hover:text-blue-200 px-2 py-1 border border-blue-800/40 rounded-lg"
+                  className="font-body text-brand-400 text-xs hover:text-blue-200 px-2 py-1 border border-brand-800/20 rounded-lg"
                 >
                   salva
                 </button>
@@ -151,7 +151,7 @@ export function NoteDetailModal({
               <div className="flex flex-wrap gap-1.5">
                 <button
                   onClick={() => setShowMove(false)}
-                  className="font-body text-blue-800 text-xs px-2 py-1"
+                  className="font-body text-gray-600 text-xs px-2 py-1"
                 >
                   annulla
                 </button>
@@ -165,7 +165,7 @@ export function NoteDetailModal({
                         setShowMove(false);
                         onClose();
                       }}
-                      className="font-body text-blue-500 text-xs px-2 py-1 border border-blue-800/40 rounded-lg hover:border-blue-600"
+                      className="font-body text-brand-500 text-xs px-2 py-1 border border-brand-800/20 rounded-lg hover:border-blue-600"
                     >
                       {p.name}
                     </button>

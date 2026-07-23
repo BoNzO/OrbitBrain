@@ -96,7 +96,7 @@ export function PlanetPinchSplit({ planet, onSplit }: Props) {
             </motion.div>
           ))}
         </div>
-        <p className="font-display text-blue-400/60 text-sm tracking-widest">
+        <p className="font-display text-brand-400/60 text-sm tracking-widest">
           due nebulose
         </p>
       </div>
@@ -122,7 +122,7 @@ export function PlanetPinchSplit({ planet, onSplit }: Props) {
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="font-body text-blue-600 text-xs"
+          className="font-body text-brand-400 text-xs"
         >
           continua a tirare...
         </motion.p>
@@ -139,7 +139,7 @@ export function PlanetPinchSplit({ planet, onSplit }: Props) {
               }}
             />
           </div>
-          <p className="font-body text-blue-500 text-xs">tieni ancora...</p>
+          <p className="font-body text-brand-500 text-xs">tieni ancora...</p>
         </div>
       )}
 
@@ -155,15 +155,15 @@ export function PlanetPinchSplit({ planet, onSplit }: Props) {
             setHoldProgress(0);
             animate(stretchX, 0);
           }}
-          className="font-display text-blue-400 text-sm tracking-widest
-            py-2 px-5 border border-blue-800/50 rounded-xl hover:border-blue-600 transition-colors"
+          className="font-display text-brand-400 text-sm tracking-widest
+            py-2 px-5 border border-brand-800/30 rounded-xl hover:border-blue-600 transition-colors"
         >
           ↩ annulla
         </motion.button>
       )}
 
       {state === "idle" && (
-        <p className="font-body text-blue-800 text-xs text-center max-w-[200px]">
+        <p className="font-body text-gray-600 text-xs text-center max-w-[200px]">
           tira il pianeta per separarlo in due nebulose
         </p>
       )}

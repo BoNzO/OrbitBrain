@@ -28,15 +28,15 @@ export function CaptureField({ onSubmit, sending, placeholder }: Props) {
         }
         placeholder={placeholder ?? "Cosa ti passa per la mente?"}
         rows={4}
-        className="w-full bg-void-800/50 border border-blue-900/30 rounded-2xl px-4 py-4
-          text-blue-100 font-body text-sm focus:outline-none focus:border-blue-700/50 resize-none"
+        className="w-full bg-void-800/50 border border-void-700/30 rounded-2xl px-4 py-4
+          text-blue-100 font-body text-sm focus:outline-none focus:border-brand-600/50 resize-none"
       />
       {text.trim() && (
         <button
           onClick={handleSubmit}
           disabled={sending}
-          className="self-end px-6 py-2 font-display text-xs tracking-widest text-blue-300
-            border border-blue-800/50 rounded-lg hover:border-blue-600/70 transition-all disabled:opacity-50"
+          className="self-end px-6 py-2 font-display text-xs tracking-widest text-brand-300
+            border border-brand-800/30 rounded-lg hover:border-brand-600/70 transition-all disabled:opacity-50"
         >
           {sending ? "..." : "invia"}
         </button>

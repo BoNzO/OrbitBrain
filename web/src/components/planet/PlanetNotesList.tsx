@@ -38,7 +38,7 @@ export function PlanetNotesList({
 
   if (notes.length === 0) {
     return (
-      <p className="font-body text-blue-800 text-sm text-center py-8">
+      <p className="font-body text-gray-600 text-sm text-center py-8">
         nessuna nota accumulata
       </p>
     );
@@ -83,13 +83,13 @@ export function PlanetNotesList({
               <div className="flex gap-2 mt-2 justify-end">
                 <button
                   onClick={() => setEditingNote(null)}
-                  className="font-body text-blue-800 text-xs hover:text-blue-600 px-2"
+                  className="font-body text-gray-600 text-xs hover:text-brand-400 px-2"
                 >
                   annulla
                 </button>
                 <button
                   onClick={() => handleSaveEdit(note.id, editingNote.text)}
-                  className="font-body text-blue-400 text-xs hover:text-blue-200 px-2"
+                  className="font-body text-brand-400 text-xs hover:text-blue-200 px-2"
                 >
                   salva
                 </button>
@@ -97,7 +97,7 @@ export function PlanetNotesList({
             </div>
           ) : (
             <div
-              className="px-4 py-3 rounded-xl border-l-2 border-blue-900/10 bg-void-800/20"
+              className="px-4 py-3 rounded-xl border-l-2 border-void-700/10 bg-void-800/20"
               style={{
                 borderLeftColor: planetGlow,
                 boxShadow: `0 0 6px ${planetGlow}22`,
@@ -126,7 +126,7 @@ export function PlanetNotesList({
               </p>
               <div className="flex items-center justify-between mt-1.5">
                 <div className="flex items-center gap-2">
-                  <span className="font-body text-blue-800 text-xs">
+                  <span className="font-body text-gray-600 text-xs">
                     {note.original_date
                       ? new Date(note.original_date).toLocaleDateString(
                           "it-IT",
@@ -141,8 +141,8 @@ export function PlanetNotesList({
                           month: "long",
                         })}
                   </span>
-                  <span className="text-blue-900 text-xs">·</span>
-                  <span className="font-body text-blue-900 text-xs">
+                  <span className="text-gray-700 text-xs">·</span>
+                  <span className="font-body text-gray-700 text-xs">
                     {SOURCE_LABELS[note.source] ?? note.source}
                   </span>
                 </div>
@@ -151,13 +151,13 @@ export function PlanetNotesList({
                     onClick={() =>
                       setEditingNote({ id: note.id, text: note.text })
                     }
-                    className="font-body text-blue-700 text-[10px] hover:text-blue-400"
+                    className="font-body text-gray-500 text-[10px] hover:text-brand-400"
                   >
                     ✎ modifica
                   </button>
                   <button
                     onClick={() => setDeletingNote(note.id)}
-                    className="font-body text-blue-700 text-[10px] hover:text-red-400"
+                    className="font-body text-gray-500 text-[10px] hover:text-red-400"
                   >
                     ✕ elimina
                   </button>
@@ -177,7 +177,7 @@ export function PlanetNotesList({
               >
                 <button
                   onClick={() => setDeletingNote(null)}
-                  className="font-body text-blue-400 text-xs px-3 py-1.5 border border-blue-800/50 rounded-lg hover:border-blue-600"
+                  className="font-body text-brand-400 text-xs px-3 py-1.5 border border-brand-800/30 rounded-lg hover:border-blue-600"
                 >
                   annulla
                 </button>
@@ -206,10 +206,10 @@ export function PlanetNotesList({
               initial={{ y: 40 }}
               animate={{ y: 0 }}
               exit={{ y: 40 }}
-              className="w-full bg-void-800 rounded-2xl p-5 border border-blue-900/30"
+              className="w-full bg-void-800 rounded-2xl p-5 border border-void-700/30"
               onClick={(e) => e.stopPropagation()}
             >
-              <p className="font-display text-blue-400/70 text-xs tracking-widest mb-4">
+              <p className="font-display text-brand-400/70 text-xs tracking-widest mb-4">
                 sposta nota in
               </p>
               <div className="flex flex-col gap-2">
@@ -219,12 +219,12 @@ export function PlanetNotesList({
                     <button
                       key={p.id}
                       onClick={() => handleMove(movingNote, p.id)}
-                      className="text-left px-4 py-3 rounded-xl border border-blue-900/20 hover:border-blue-700/40 transition-colors"
+                      className="text-left px-4 py-3 rounded-xl border border-void-700/20 hover:border-brand-700/40 transition-colors"
                     >
-                      <span className="font-body text-blue-200 text-sm">
+                      <span className="font-body text-gray-300 text-sm">
                         {p.name}
                       </span>
-                      <span className="font-body text-blue-700 text-xs ml-2">
+                      <span className="font-body text-gray-500 text-xs ml-2">
                         {p.stage}
                       </span>
                     </button>

@@ -156,10 +156,10 @@ export default function CapturePage() {
       onDrop={handleDrop}
     >
       <div className="px-6 pt-14 pb-6">
-        <h1 className="font-display text-blue-300/30 text-xs tracking-[0.4em] uppercase">
+        <h1 className="font-display text-brand-300/30 text-xs tracking-[0.4em] uppercase">
           cattura
         </h1>
-        <p className="font-body text-blue-700/40 text-xs mt-1">
+        <p className="font-body text-gray-500/40 text-xs mt-1">
           Testo, link, screenshot — trascina, incolla o carica
         </p>
       </div>
@@ -178,7 +178,7 @@ export default function CapturePage() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="mx-4 mt-5 rounded-2xl border border-blue-900/25 bg-void-800/30 overflow-hidden"
+            className="mx-4 mt-5 rounded-2xl border border-void-700/25 bg-void-800/30 overflow-hidden"
           >
             <div className="flex items-center justify-center p-4 bg-void-900/40">
               <img
@@ -187,32 +187,32 @@ export default function CapturePage() {
                 className="max-h-48 rounded-xl object-contain"
               />
             </div>
-            <div className="flex items-center gap-3 px-4 py-3 border-t border-blue-900/15">
+            <div className="flex items-center gap-3 px-4 py-3 border-t border-void-700/15">
               <span
                 className={
                   "text-lg " +
                   (processing
-                    ? "animate-pulse text-blue-400"
+                    ? "animate-pulse text-brand-400"
                     : doneState === "created"
-                      ? "text-blue-400"
-                      : "text-blue-600")
+                      ? "text-brand-400"
+                      : "text-brand-400")
                 }
               >
                 {processing ? "◌" : doneState === "created" ? "◈" : "◇"}
               </span>
               <div className="flex-1">
                 {processing && (
-                  <p className="font-body text-blue-300/70 text-sm">
+                  <p className="font-body text-brand-300/70 text-sm">
                     {IMAGE_LOADING_MSGS[processingMsgIdx]}
                   </p>
                 )}
                 {doneState === "created" && (
-                  <p className="font-body text-blue-400 text-sm">
+                  <p className="font-body text-brand-400 text-sm">
                     ✓ Nota creata con l'immagine
                   </p>
                 )}
                 {doneState === "skipped" && (
-                  <p className="font-body text-blue-600 text-sm">
+                  <p className="font-body text-brand-400 text-sm">
                     Nessun contenuto rilevato nell'immagine
                   </p>
                 )}
@@ -221,7 +221,7 @@ export default function CapturePage() {
             {processing && (
               <div className="h-0.5 bg-void-700">
                 <motion.div
-                  className="h-full bg-blue-500/60"
+                  className="h-full bg-gradient-to-r from-brand-600 to-brand-400"
                   animate={{ width: ["20%", "60%", "90%"] }}
                   transition={{
                     duration: 8,
@@ -237,8 +237,8 @@ export default function CapturePage() {
 
       <div className="px-4 mt-5 flex justify-center gap-4">
         <label
-          className="w-14 h-14 rounded-full border border-blue-900/30 bg-void-800/30 text-blue-600
-          hover:text-blue-400 transition-colors flex items-center justify-center cursor-pointer text-xl"
+          className="w-14 h-14 rounded-full border border-void-700/30 bg-void-800/30 text-brand-400
+          hover:text-brand-400 transition-colors flex items-center justify-center cursor-pointer text-xl"
           title="Carica screenshot o foto"
         >
           <input
@@ -250,7 +250,7 @@ export default function CapturePage() {
           />
           ◫
         </label>
-        <div className="flex items-center text-blue-800 text-xs font-body gap-3">
+        <div className="flex items-center text-gray-600 text-xs font-body gap-3">
           <span>trascina</span>
           <span>·</span>
           <span>⌘V</span>
@@ -268,11 +268,11 @@ export default function CapturePage() {
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-40 flex items-center justify-center bg-void-950/80 backdrop-blur-sm pointer-events-none"
           >
-            <div className="rounded-3xl border-2 border-dashed border-blue-500/60 bg-blue-900/10 px-12 py-16">
-              <p className="text-center text-5xl text-blue-400/70 animate-float">
+            <div className="rounded-3xl border-2 border-dashed border-brand-600/60 bg-brand-950/30 px-12 py-16">
+              <p className="text-center text-5xl text-brand-400/70 animate-float">
                 ◫
               </p>
-              <p className="font-body text-blue-400/70 text-sm mt-3">
+              <p className="font-body text-brand-400/70 text-sm mt-3">
                 Rilascia l'immagine qui
               </p>
             </div>
@@ -288,12 +288,12 @@ export default function CapturePage() {
             exit={{ opacity: 0 }}
             className="fixed inset-0 bg-void-950/80 backdrop-blur-sm z-50 flex flex-col items-center justify-center gap-4"
           >
-            <div className="font-body text-blue-300 text-sm animate-pulse">
+            <div className="font-body text-brand-300 text-sm animate-pulse">
               Analizzo il link...
             </div>
             <div className="w-48 h-0.5 bg-void-700 rounded-full overflow-hidden">
               <motion.div
-                className="h-full bg-blue-500/60 rounded-full"
+                className="h-full bg-gradient-to-r from-brand-600 to-brand-400 rounded-full"
                 animate={{ width: ["0%", "95%"] }}
                 transition={{ duration: 12, ease: "easeInOut" }}
               />

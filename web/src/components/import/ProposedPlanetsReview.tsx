@@ -23,7 +23,7 @@ export function ProposedPlanetsReview({ planets, onConfirm }: Props) {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="font-body text-blue-400/70 text-sm leading-relaxed">
+      <p className="font-body text-brand-400/70 text-sm leading-relaxed">
         Il motore semantico ha identificato {planets.length} Mondi nel tuo
         corpus. Conferma quelli che vuoi aggiungere al tuo sistema solare.
       </p>
@@ -38,17 +38,17 @@ export function ProposedPlanetsReview({ planets, onConfirm }: Props) {
             className={`px-4 py-4 rounded-2xl border cursor-pointer transition-all
               ${
                 selected.has(p.temp_id)
-                  ? "border-blue-600/50 bg-blue-900/20"
-                  : "border-blue-900/20 bg-void-800/20 opacity-50"
+                  ? "border-blue-600/50 bg-brand-900/20"
+                  : "border-void-700/20 bg-void-800/20 opacity-50"
               }`}
             onClick={() => toggle(p.temp_id)}
           >
             <div className="flex items-center justify-between mb-2">
-              <p className="font-display text-blue-200 text-sm">
+              <p className="font-display text-gray-300 text-sm">
                 {p.suggested_name}
               </p>
               <div className="flex items-center gap-2">
-                <span className="font-body text-blue-700 text-xs">
+                <span className="font-body text-gray-500 text-xs">
                   {p.note_count} note
                 </span>
                 <div
@@ -60,11 +60,11 @@ export function ProposedPlanetsReview({ planets, onConfirm }: Props) {
                 />
               </div>
             </div>
-            <p className="font-body text-blue-600/70 text-xs leading-relaxed">
+            <p className="font-body text-gray-500/70 text-xs leading-relaxed">
               {p.theme_summary}
             </p>
             {p.sample_notes.length > 0 && (
-              <p className="font-body text-blue-800/50 text-xs mt-2 italic line-clamp-1">
+              <p className="font-body text-gray-600/50 text-xs mt-2 italic line-clamp-1">
                 &ldquo;{p.sample_notes[0]}&rdquo;
               </p>
             )}
@@ -82,8 +82,8 @@ export function ProposedPlanetsReview({ planets, onConfirm }: Props) {
             .map((p) => p.temp_id);
           onConfirm(confirmed, rejected);
         }}
-        className="w-full py-3 font-display text-sm tracking-widest text-blue-300
-          border border-blue-800/50 rounded-2xl hover:border-blue-600/70 transition-all"
+        className="w-full py-3 font-display text-sm tracking-widest text-brand-300
+          border border-brand-800/30 rounded-2xl hover:border-brand-600/70 transition-all"
       >
         conferma {selected.size} pianeti →
       </button>

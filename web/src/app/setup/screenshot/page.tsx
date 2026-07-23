@@ -60,10 +60,10 @@ export default function ScreenshotSetupPage() {
   return (
     <main className="min-h-dvh bg-void-950 px-6 pt-14 pb-24">
       <div className="max-w-md mx-auto">
-        <h1 className="font-display text-blue-300/70 text-sm tracking-widest uppercase mb-1">
+        <h1 className="font-display text-brand-300/70 text-sm tracking-widest uppercase mb-1">
           cattura screenshot
         </h1>
-        <p className="font-body text-blue-700 text-xs mb-8">
+        <p className="font-body text-gray-500 text-xs mb-8">
           Configura MIRROR per catturare automaticamente gli screenshot
         </p>
 
@@ -76,8 +76,8 @@ export default function ScreenshotSetupPage() {
                 rounded-xl border transition-colors
                 ${
                   platform === p
-                    ? "border-blue-600/60 text-blue-300 bg-blue-900/20"
-                    : "border-blue-900/30 text-blue-700 hover:text-blue-500"
+                    ? "border-brand-600/60 text-brand-300 bg-brand-900/20"
+                    : "border-void-700/30 text-gray-500 hover:text-brand-500"
                 }`}
             >
               {p === "ios" ? "iPhone" : "Android"}
@@ -89,16 +89,16 @@ export default function ScreenshotSetupPage() {
           {steps.map((step) => (
             <div key={step.n} className="flex gap-4">
               <div
-                className="w-6 h-6 rounded-full border border-blue-800/50
+                className="w-6 h-6 rounded-full border border-brand-800/30
                 flex items-center justify-center shrink-0 mt-0.5"
               >
-                <span className="font-display text-blue-600 text-xs">
+                <span className="font-display text-brand-400 text-xs">
                   {step.n}
                 </span>
               </div>
               <div>
-                <p className="font-body text-blue-200 text-sm">{step.title}</p>
-                <p className="font-body text-blue-700 text-xs mt-1 leading-relaxed whitespace-pre-wrap">
+                <p className="font-body text-gray-300 text-sm">{step.title}</p>
+                <p className="font-body text-gray-500 text-xs mt-1 leading-relaxed whitespace-pre-wrap">
                   {step.detail}
                 </p>
               </div>
@@ -106,8 +106,8 @@ export default function ScreenshotSetupPage() {
           ))}
         </div>
 
-        <div className="mt-10 px-4 py-4 rounded-xl border border-blue-900/20 bg-void-800/20">
-          <p className="font-body text-blue-700 text-xs leading-relaxed">
+        <div className="mt-10 px-4 py-4 rounded-xl border border-void-700/20 bg-void-800/20">
+          <p className="font-body text-gray-500 text-xs leading-relaxed">
             Una volta configurato, ogni screenshot che scatti verrà analizzato
             automaticamente. Se contiene testo o informazioni strutturate,
             sentirai una doppia vibrazione — è MIRROR che ha catturato il

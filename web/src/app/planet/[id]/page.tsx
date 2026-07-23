@@ -41,7 +41,7 @@ export default function PlanetDetailPage() {
   if (isLoading || !planet) {
     return (
       <main className="min-h-dvh bg-void-950 flex items-center justify-center">
-        <div className="text-blue-800 animate-breathe text-4xl">◎</div>
+        <div className="text-gray-600 animate-breathe text-4xl">◎</div>
       </main>
     );
   }
@@ -71,7 +71,7 @@ export default function PlanetDetailPage() {
       >
         <button
           onClick={() => router.back()}
-          className="self-start text-blue-700 text-sm font-body hover:text-blue-500 transition-colors"
+          className="self-start text-gray-500 text-sm font-body hover:text-brand-500 transition-colors"
         >
           ← sistema solare
         </button>
@@ -85,7 +85,7 @@ export default function PlanetDetailPage() {
             await api.planets.delete(id);
             router.push("/solar-system");
           }}
-          className="self-end text-blue-800 text-xs font-body hover:text-red-500 transition-colors -mt-8"
+          className="self-end text-gray-600 text-xs font-body hover:text-red-500 transition-colors -mt-8"
         >
           {wantDelete ? "conferma eliminazione" : "elimina"}
         </button>
@@ -94,12 +94,12 @@ export default function PlanetDetailPage() {
 
         <div className="text-center">
           <h1 className="font-display text-2xl text-blue-100">{planet.name}</h1>
-          <p className="font-body text-blue-600 text-sm mt-1">
+          <p className="font-body text-brand-400 text-sm mt-1">
             {STAGE_LABELS[planet.stage]} · {notes.length} note
           </p>
 
           {planet.orbital_distance > 0.5 && (
-            <p className="font-body text-blue-700/60 text-xs mt-1">
+            <p className="font-body text-gray-500/60 text-xs mt-1">
               {planet.orbital_distance > 0.85
                 ? "❄️ pianeta ghiacciato"
                 : "🌑 in deriva orbitale"}
@@ -109,20 +109,20 @@ export default function PlanetDetailPage() {
           )}
 
           {planetType && (
-            <p className="font-display text-blue-800/50 text-xs tracking-widest uppercase mt-1">
+            <p className="font-display text-gray-600/50 text-xs tracking-widest uppercase mt-1">
               {planetType.replace("_", " ")}
             </p>
           )}
         </div>
 
         {planet.theme_summary && (
-          <p className="font-body text-blue-600/60 text-xs text-center max-w-xs leading-relaxed italic">
+          <p className="font-body text-brand-500/60 text-xs text-center max-w-xs leading-relaxed italic">
             &ldquo;{planet.theme_summary}&rdquo;
           </p>
         )}
       </div>
 
-      <div className="flex border-b border-blue-900/20 px-4 mb-6">
+      <div className="flex border-b border-void-700/20 px-4 mb-6">
         {tabs.map((tab) => (
           <button
             key={tab.key}
@@ -131,13 +131,13 @@ export default function PlanetDetailPage() {
               transition-all duration-300 border-b-2 -mb-px
               ${
                 activeTab === tab.key
-                  ? "text-blue-300 border-blue-500"
-                  : "text-blue-700 border-transparent hover:text-blue-500"
+                  ? "text-brand-300 border-blue-500"
+                  : "text-gray-500 border-transparent hover:text-brand-500"
               }`}
           >
             {tab.label}
             {tab.count !== undefined && tab.count > 0 && (
-              <span className="ml-1.5 text-blue-600">({tab.count})</span>
+              <span className="ml-1.5 text-brand-400">({tab.count})</span>
             )}
           </button>
         ))}
@@ -173,7 +173,7 @@ export default function PlanetDetailPage() {
 
           {activeTab === "separa" && (
             <div className="flex flex-col items-center gap-6 py-8">
-              <p className="font-body text-blue-600/70 text-sm text-center max-w-xs leading-relaxed">
+              <p className="font-body text-gray-500/70 text-sm text-center max-w-xs leading-relaxed">
                 Tira il pianeta per separarlo in due nebulose. Devi tenere per 3
                 secondi continui.
               </p>

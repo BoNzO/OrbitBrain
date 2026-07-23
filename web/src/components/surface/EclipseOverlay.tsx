@@ -45,7 +45,7 @@ export function EclipseOverlay({
             exit={{ opacity: 0, scale: 0.97, y: 10 }}
             transition={{ type: "spring", stiffness: 400, damping: 35 }}
             className="fixed inset-x-4 top-[15vh] z-50 rounded-2xl overflow-hidden
-              border border-blue-900/30"
+              border border-void-700/30"
             style={
               {
                 background: `linear-gradient(to bottom, ${glowColor}08, #0a0515)`,
@@ -60,13 +60,13 @@ export function EclipseOverlay({
                 <p className="font-display text-blue-200 text-base">
                   {planet.name}
                 </p>
-                <p className="font-body text-blue-600 text-xs">
+                <p className="font-body text-brand-400 text-xs">
                   {STAGE_LABELS[planet.stage]} · modalità eclisse
                 </p>
               </div>
               <button
                 onClick={onExit}
-                className="ml-auto text-blue-700 hover:text-blue-500
+                className="ml-auto text-gray-500 hover:text-brand-500
                   transition-colors font-body text-xl leading-none"
               >
                 ×
@@ -82,7 +82,7 @@ export function EclipseOverlay({
 
             <div className="px-4 py-4 flex flex-col gap-2 max-h-[50vh] overflow-y-auto">
               {slots.length === 0 ? (
-                <p className="font-body text-blue-700 text-sm text-center py-6">
+                <p className="font-body text-gray-500 text-sm text-center py-6">
                   nessun intent aperto
                 </p>
               ) : (
@@ -100,8 +100,8 @@ export function EclipseOverlay({
               )}
             </div>
 
-            <div className="px-5 py-3 border-t border-blue-900/10">
-              <p className="font-body text-blue-800/50 text-xs text-center">
+            <div className="px-5 py-3 border-t border-void-700/10">
+              <p className="font-body text-gray-600/50 text-xs text-center">
                 le altre pianete non ti disturbano
               </p>
             </div>

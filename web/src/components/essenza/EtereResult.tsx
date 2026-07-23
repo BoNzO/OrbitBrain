@@ -21,7 +21,7 @@ export function EtereResult({ result, index }: Props) {
 
   return (
     <div
-      className="px-4 py-4 rounded-xl border border-blue-900/15 bg-void-800/20 flex flex-col gap-2"
+      className="px-4 py-4 rounded-xl border border-void-700/15 bg-void-800/20 flex flex-col gap-2"
       style={{ opacity: 1 - index * 0.06 }}
     >
       <p className="font-body text-blue-200/90 text-sm leading-relaxed">
@@ -29,13 +29,13 @@ export function EtereResult({ result, index }: Props) {
       </p>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="font-display text-blue-700 text-xs">
+          <span className="font-display text-gray-500 text-xs">
             {result.planet_name}
           </span>
-          <span className="text-blue-900 text-xs">·</span>
-          <span className="font-body text-blue-800 text-xs">{date}</span>
-          <span className="text-blue-900 text-xs">·</span>
-          <span className="font-body text-blue-900 text-xs">
+          <span className="text-gray-700 text-xs">·</span>
+          <span className="font-body text-gray-600 text-xs">{date}</span>
+          <span className="text-gray-700 text-xs">·</span>
+          <span className="font-body text-gray-700 text-xs">
             {SOURCE_LABELS[result.source] ?? result.source}
           </span>
         </div>
@@ -46,7 +46,7 @@ export function EtereResult({ result, index }: Props) {
               style={{ width: `${pct}%` }}
             />
           </div>
-          <span className="font-body text-blue-800 text-xs">{pct}%</span>
+          <span className="font-body text-gray-600 text-xs">{pct}%</span>
         </div>
       </div>
     </div>

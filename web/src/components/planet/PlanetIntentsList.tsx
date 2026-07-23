@@ -39,7 +39,7 @@ export function PlanetIntentsList({
 
   if (open.length === 0) {
     return (
-      <p className="font-body text-blue-800 text-sm text-center py-8">
+      <p className="font-body text-gray-600 text-sm text-center py-8">
         nessun intent aperto
       </p>
     );
@@ -52,7 +52,7 @@ export function PlanetIntentsList({
         .map(([urgency, items]) => (
           <section key={urgency}>
             {URGENCY_LABELS[urgency] && (
-              <h3 className="font-display text-blue-700/60 text-xs tracking-widest uppercase mb-2 px-1">
+              <h3 className="font-display text-gray-500/60 text-xs tracking-widest uppercase mb-2 px-1">
                 {URGENCY_LABELS[urgency]}
               </h3>
             )}
@@ -105,10 +105,10 @@ export function PlanetIntentsList({
               initial={{ y: 40 }}
               animate={{ y: 0 }}
               exit={{ y: 40 }}
-              className="w-full bg-void-800 rounded-2xl p-5 border border-blue-900/30"
+              className="w-full bg-void-800 rounded-2xl p-5 border border-void-700/30"
               onClick={(e) => e.stopPropagation()}
             >
-              <p className="font-display text-blue-400/70 text-xs tracking-widest mb-4">
+              <p className="font-display text-brand-400/70 text-xs tracking-widest mb-4">
                 sposta in
               </p>
               <div className="flex flex-col gap-2">
@@ -121,12 +121,12 @@ export function PlanetIntentsList({
                         onMove(movingIntent, p.id);
                         setMovingIntent(null);
                       }}
-                      className="text-left px-4 py-3 rounded-xl border border-blue-900/20 hover:border-blue-700/40 transition-colors"
+                      className="text-left px-4 py-3 rounded-xl border border-void-700/20 hover:border-brand-700/40 transition-colors"
                     >
-                      <span className="font-body text-blue-200 text-sm">
+                      <span className="font-body text-gray-300 text-sm">
                         {p.name}
                       </span>
-                      <span className="font-body text-blue-700 text-xs ml-2">
+                      <span className="font-body text-gray-500 text-xs ml-2">
                         {p.stage}
                       </span>
                     </button>

@@ -49,7 +49,7 @@ export function SolarSystem({
       {[100, 160, 220].map((r) => (
         <div
           key={r}
-          className="absolute rounded-full border border-blue-900/15"
+          className="absolute rounded-full border border-void-700/15"
           style={{
             left: center - r,
             top: center - r,
@@ -97,7 +97,7 @@ export function SolarSystem({
           >
             <PlanetCanvas planet={planet} size={size} scale={1.5} />
             <span
-              className="font-display text-blue-400/70 text-xs tracking-wide whitespace-nowrap"
+              className="font-display text-brand-400/70 text-xs tracking-wide whitespace-nowrap"
               style={{ fontSize: Math.max(8, size * 0.14) }}
             >
               {planet.name}

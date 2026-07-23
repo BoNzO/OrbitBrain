@@ -71,7 +71,7 @@ export default function SurfacePage() {
   if (isLoading) {
     return (
       <main className="min-h-dvh bg-void-950 flex items-center justify-center">
-        <div className="text-blue-800 animate-breathe text-4xl">◈</div>
+        <div className="text-gray-600 animate-breathe text-4xl">◈</div>
       </main>
     );
   }
@@ -82,7 +82,7 @@ export default function SurfacePage() {
         ({ key, slots }) =>
           slots.length > 0 && (
             <section key={key}>
-              <h2 className="font-display text-blue-600/60 text-xs tracking-widest uppercase mb-3 px-1">
+              <h2 className="font-display text-brand-500/60 text-xs tracking-widest uppercase mb-3 px-1">
                 {LAYER_LABELS[key]}
               </h2>
               <div className="flex flex-col gap-2">
@@ -129,14 +129,14 @@ export default function SurfacePage() {
   return (
     <main className="min-h-dvh bg-void-950 pb-24">
       <div className="px-6 pt-14 pb-2">
-        <h1 className="font-display text-blue-300/30 text-xs tracking-[0.4em] uppercase">
+        <h1 className="font-display text-brand-300/30 text-xs tracking-[0.4em] uppercase">
           {new Date().toLocaleDateString("it-IT", {
             weekday: "long",
             day: "numeric",
             month: "long",
           })}
         </h1>
-        <p className="font-body text-blue-800/40 text-xs mt-0.5">
+        <p className="font-body text-gray-600/40 text-xs mt-0.5">
           ruota con due dita per vedere cosa c&apos;è dietro
         </p>
       </div>

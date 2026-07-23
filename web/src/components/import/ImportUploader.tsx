@@ -38,15 +38,15 @@ export function ImportUploader({ onContent, isProcessing }: Props) {
         className={`border-2 border-dashed rounded-2xl px-6 py-10 text-center cursor-pointer transition-colors
           ${
             dragging
-              ? "border-blue-500/60 bg-blue-900/10"
-              : "border-blue-900/30 hover:border-blue-800/50"
+              ? "border-brand-600/60 bg-brand-950/30"
+              : "border-void-700/30 hover:border-brand-800/30"
           }`}
       >
-        <div className="text-4xl text-blue-800/50 mb-3">↑</div>
-        <p className="font-display text-blue-400/70 text-sm tracking-widest">
+        <div className="text-4xl text-gray-600/50 mb-3">↑</div>
+        <p className="font-display text-brand-400/70 text-sm tracking-widest">
           Trascina il file qui
         </p>
-        <p className="font-body text-blue-800/40 text-xs mt-2">
+        <p className="font-body text-gray-600/40 text-xs mt-2">
           .enex · .html · .txt
         </p>
         <input
@@ -62,14 +62,14 @@ export function ImportUploader({ onContent, isProcessing }: Props) {
       </div>
 
       <div className="relative">
-        <p className="font-body text-blue-800/40 text-xs text-center mb-2">
+        <p className="font-body text-gray-600/40 text-xs text-center mb-2">
           oppure incolla direttamente
         </p>
         <textarea
           rows={6}
           placeholder="Incolla le tue note qui..."
           disabled={isProcessing}
-          className="w-full bg-void-800/40 border border-blue-900/20 rounded-2xl px-4 py-3
+          className="w-full bg-void-800/40 border border-void-700/20 rounded-2xl px-4 py-3
             text-blue-100 font-body text-sm focus:outline-none resize-none"
           onBlur={(e) => {
             if (e.target.value.trim().length > 20)

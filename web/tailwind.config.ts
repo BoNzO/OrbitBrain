@@ -6,15 +6,27 @@ const config: Config = {
     extend: {
       colors: {
         void: {
-          950: "#01000a",
-          900: "#05020f",
-          800: "#0a0520",
-          700: "#100a30",
+          950: "#06060e",
+          900: "#0a0a14",
+          800: "#12121f",
+          700: "#1a1a2e",
         },
         planet: {
-          glow: "var(--planet-glow, #5a8aff)",
-          primary: "var(--planet-primary, #1a3a8e)",
-          accent: "var(--planet-accent, #a0c0ff)",
+          glow: "var(--planet-glow, #7c3aed)",
+          primary: "var(--planet-primary, #5b21b6)",
+          accent: "var(--planet-accent, #a78bfa)",
+        },
+        brand: {
+          950: "#1a0520",
+          900: "#2a0a30",
+          800: "#3b0f45",
+          700: "#5a1a6a",
+          600: "#7c3aed",
+          500: "#8b5cf6",
+          400: "#a78bfa",
+          300: "#c4b5fd",
+          200: "#ddd6fe",
+          100: "#ede9fe",
         },
       },
       fontFamily: {
@@ -27,6 +39,8 @@ const config: Config = {
         float: "float 6s ease-in-out infinite",
         "pulse-glow": "pulseGlow 2s ease-in-out infinite",
         "nebula-pulse": "nebulaPulse 3s ease-in-out infinite",
+        "spin-slow": "spin 60s linear infinite",
+        "fade-in": "fadeIn 0.5s ease-out forwards",
       },
       keyframes: {
         orbit: {
@@ -53,6 +67,10 @@ const config: Config = {
         nebulaPulse: {
           "0%,100%": { opacity: "0.4", transform: "scale(1)" },
           "50%": { opacity: "0.8", transform: "scale(1.08)" },
+        },
+        fadeIn: {
+          "0%": { opacity: "0", transform: "translateY(10px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
         },
       },
     },

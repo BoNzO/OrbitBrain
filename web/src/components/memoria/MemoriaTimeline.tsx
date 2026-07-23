@@ -22,8 +22,8 @@ export function MemoriaTimeline({ snapshots, currentPlanetCount }: Props) {
           ring-4 ring-void-950 shadow-[0_0_12px_rgba(96,165,250,0.5)]"
         />
         <div>
-          <p className="font-display text-blue-300 text-sm">adesso</p>
-          <p className="font-body text-blue-600 text-xs mt-0.5">
+          <p className="font-display text-brand-300 text-sm">adesso</p>
+          <p className="font-body text-brand-400 text-xs mt-0.5">
             {currentPlanetCount}{" "}
             {currentPlanetCount === 1 ? "pianeta" : "pianeti"} in orbita
           </p>
@@ -40,8 +40,10 @@ export function MemoriaTimeline({ snapshots, currentPlanetCount }: Props) {
               }
               className="text-left w-full"
             >
-              <p className="font-display text-blue-500 text-sm">{snap.label}</p>
-              <p className="font-body text-blue-700 text-xs mt-0.5">
+              <p className="font-display text-brand-500 text-sm">
+                {snap.label}
+              </p>
+              <p className="font-body text-gray-500 text-xs mt-0.5">
                 {snap.planets.length > 0
                   ? `${snap.planets.length} ${snap.planets.length === 1 ? "pianeta" : "pianeti"}`
                   : "nessun pianeta ancora"}
@@ -60,16 +62,16 @@ export function MemoriaTimeline({ snapshots, currentPlanetCount }: Props) {
                     <div
                       key={p.id}
                       className="flex items-center justify-between
-                      px-3 py-2 rounded-lg border border-blue-900/10 bg-void-800/20"
+                      px-3 py-2 rounded-lg border border-void-700/10 bg-void-800/20"
                     >
-                      <span className="font-body text-blue-300/80 text-xs">
+                      <span className="font-body text-brand-300/80 text-xs">
                         {p.name}
                       </span>
                       <div className="flex items-center gap-2">
-                        <span className="font-display text-blue-700 text-xs">
+                        <span className="font-display text-gray-500 text-xs">
                           {STAGE_LABELS[p.stage]}
                         </span>
-                        <span className="font-body text-blue-800 text-xs">
+                        <span className="font-body text-gray-600 text-xs">
                           · {p.mass} note
                         </span>
                         <div className="w-12 h-0.5 bg-void-700 rounded-full overflow-hidden">
@@ -92,7 +94,7 @@ export function MemoriaTimeline({ snapshots, currentPlanetCount }: Props) {
 
       <div className="relative flex items-start gap-5">
         <div className="relative z-10 w-2 h-2 rounded-full bg-blue-900 mt-2 ml-5 ring-2 ring-void-950" />
-        <p className="font-body text-blue-900 text-xs mt-1.5">
+        <p className="font-body text-gray-700 text-xs mt-1.5">
           origine del sistema
         </p>
       </div>

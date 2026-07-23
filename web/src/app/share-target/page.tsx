@@ -59,12 +59,12 @@ export default function ShareTargetPage() {
   return (
     <main className="min-h-dvh bg-void-950 flex flex-col items-center justify-center gap-4">
       <div
-        className={`text-5xl ${state === "processing" ? "animate-breathe text-blue-800" : "text-blue-400"}`}
+        className={`text-5xl ${state === "processing" ? "animate-breathe text-gray-600" : "text-brand-400"}`}
       >
         {icons[state]}
       </div>
       {message && (
-        <p className="font-display text-blue-400/70 text-sm tracking-widest">
+        <p className="font-display text-brand-400/70 text-sm tracking-widest">
           {message}
         </p>
       )}

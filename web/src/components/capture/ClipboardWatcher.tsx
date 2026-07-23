@@ -32,25 +32,25 @@ export function ClipboardWatcher() {
           exit={{ opacity: 0, y: 40, scale: 0.97 }}
           transition={{ type: "spring", stiffness: 500, damping: 35 }}
           className="fixed bottom-20 left-4 right-4 z-40
-            bg-void-800 border border-blue-900/30 rounded-2xl
+            bg-void-800 border border-void-700/30 rounded-2xl
             px-4 py-3 shadow-2xl"
         >
-          <p className="font-body text-blue-300/80 text-sm leading-relaxed line-clamp-2 mb-3">
+          <p className="font-body text-brand-300/80 text-sm leading-relaxed line-clamp-2 mb-3">
             {pendingText}
           </p>
           <div className="flex gap-2">
             <button
               onClick={confirmCapture}
               className="flex-1 py-2 font-display text-xs tracking-widest
-                text-blue-300 border border-blue-800/50 rounded-xl
-                hover:border-blue-600/70 transition-colors"
+                text-brand-300 border border-brand-800/30 rounded-xl
+                hover:border-brand-600/70 transition-colors"
             >
               cattura
             </button>
             <button
               onClick={dismiss}
-              className="px-4 py-2 font-body text-xs text-blue-700
-                hover:text-blue-500 transition-colors"
+              className="px-4 py-2 font-body text-xs text-gray-500
+                hover:text-brand-500 transition-colors"
             >
               ignora
             </button>

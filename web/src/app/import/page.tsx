@@ -19,10 +19,10 @@ export default function ImportPage() {
   return (
     <main className="min-h-dvh bg-void-950 pb-24">
       <div className="px-6 pt-14 pb-6">
-        <h1 className="font-display text-blue-300/30 text-xs tracking-[0.4em] uppercase">
+        <h1 className="font-display text-brand-300/30 text-xs tracking-[0.4em] uppercase">
           import
         </h1>
-        <p className="font-body text-blue-700/40 text-xs mt-1">
+        <p className="font-body text-gray-500/40 text-xs mt-1">
           Porta qui la tua storia cognitiva da Apple Notes
         </p>
       </div>
@@ -40,11 +40,11 @@ export default function ImportPage() {
               onContent={startImport}
               isProcessing={isProcessing}
             />
-            <div className="mt-8 px-4 py-4 rounded-xl border border-blue-900/10 bg-void-800/20">
-              <p className="font-display text-blue-700/50 text-xs tracking-widest uppercase mb-2">
+            <div className="mt-8 px-4 py-4 rounded-xl border border-void-700/10 bg-void-800/20">
+              <p className="font-display text-gray-500/50 text-xs tracking-widest uppercase mb-2">
                 Come esportare da Apple Notes
               </p>
-              <ol className="font-body text-blue-800/50 text-xs space-y-1">
+              <ol className="font-body text-gray-600/50 text-xs space-y-1">
                 <li>1. Apri Apple Notes su Mac</li>
                 <li>2. Seleziona le note da esportare (⌘A per tutte)</li>
                 <li>3. File → Esporta come PDF... oppure copia il testo</li>
@@ -68,12 +68,12 @@ export default function ImportPage() {
 
         {session?.status === "done" && (
           <div className="text-center py-8">
-            <p className="font-display text-blue-300 text-sm">
+            <p className="font-display text-brand-300 text-sm">
               Il tuo universo è stato aggiornato.
             </p>
             <button
               onClick={() => router.push("/solar-system")}
-              className="mt-4 font-body text-blue-600 text-xs hover:text-blue-400 transition-colors"
+              className="mt-4 font-body text-brand-400 text-xs hover:text-brand-400 transition-colors"
             >
               vai al sistema solare →
             </button>

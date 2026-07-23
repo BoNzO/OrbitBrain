@@ -34,7 +34,7 @@ export function DailySurface({ slots, onMutate }: Props) {
         if (layerSlots.length === 0) return null;
         return (
           <div key={layer}>
-            <h3 className="font-display text-blue-800/50 text-[10px] tracking-[0.3em] uppercase mb-3">
+            <h3 className="font-display text-gray-600/50 text-[10px] tracking-[0.3em] uppercase mb-3">
               {LAYER_LABELS[layer]}
             </h3>
             <div className="flex flex-col gap-2">

@@ -61,7 +61,7 @@ export function PeriscopeView({
         </div>
 
         <div
-          className="absolute inset-0 bg-void-900 rounded-2xl border border-blue-900/20"
+          className="absolute inset-0 bg-void-900 rounded-2xl border border-void-700/20"
           style={{
             backfaceVisibility: "hidden",
             WebkitBackfaceVisibility: "hidden",
@@ -80,7 +80,7 @@ export function PeriscopeView({
           flex items-center gap-1 pointer-events-none"
         >
           <div className="w-3 h-px bg-blue-900/40" />
-          <div className="w-1 h-1 rounded-full bg-blue-900/30" />
+          <div className="w-1 h-1 rounded-full bg-brand-800/20" />
           <div className="w-3 h-px bg-blue-900/40" />
         </div>
       )}

@@ -18,21 +18,21 @@ export function ImportProgress({ session }: { session: ImportSession }) {
       : 0;
 
   return (
-    <div className="flex flex-col gap-4">
-      <p className="font-body text-blue-400/70 text-sm">
+    <div className="flex flex-col gap-4 items-center text-center">
+      <p className="font-body text-gray-400 text-sm">
         {STATUS_LABELS[session.status] ?? session.status}
       </p>
       {session.total_notes > 0 && (
-        <div>
-          <div className="flex justify-between text-xs text-blue-800/50 mb-1">
-            <span>
+        <div className="w-full max-w-xs">
+          <div className="flex justify-between text-xs text-gray-600 mb-2">
+            <span className="font-body">
               {session.processed_notes} / {session.total_notes} note
             </span>
-            <span>{pct}%</span>
+            <span className="font-display text-brand-400">{pct}%</span>
           </div>
-          <div className="h-0.5 bg-void-700 rounded-full overflow-hidden">
+          <div className="h-1 bg-void-700 rounded-full overflow-hidden">
             <motion.div
-              className="h-full bg-blue-500/60 rounded-full"
+              className="h-full rounded-full bg-gradient-to-r from-brand-600 to-brand-400"
               animate={{ width: `${pct}%` }}
               transition={{ duration: 0.5 }}
             />
