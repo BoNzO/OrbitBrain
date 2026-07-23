@@ -1,41 +1,38 @@
 import { log } from "./logger.js";
 
-let _ready = false;
+let _tesseract: any = null;
 
-async function getTesseract(): Promise<typeof import("tesseract.js")> {
+async function importTesseract() {
   const mod = await import("tesseract.js");
-  return mod;
+  return mod.default;
 }
 
 export async function initOcr(): Promise<void> {
-  if (_ready) return;
-  log.info("OCR: Caricamento Tesseract.js e download lingua...");
+  if (_tesseract) return;
+  log.info("OCR: Caricamento Tesseract.js...");
   try {
-    const Tesseract = await getTesseract();
-    // Forza il download del traineddata con un riconoscimento fittizio
-    await Tesseract.recognize(
-      Buffer.from("test image data for initialization", "utf-8"),
-      "ita+eng",
-      { logger: () => {} },
-    );
-    _ready = true;
-    log.info("OCR: Pronto");
+    _tesseract = await importTesseract();
+    log.info("OCR: Modulo caricato, dati lingua scaricati al primo utilizzo");
   } catch (err) {
-    log.error("OCR: Inizializzazione fallita", err);
+    log.error("OCR: Import fallito", err);
   }
 }
 
 export async function ocrExtractText(base64Data: string): Promise<string | null> {
+  if (!_tesseract) {
+    log.info("OCR: Import modulo...");
+    _tesseract = await importTesseract();
+  }
+
   try {
-    const Tesseract = await getTesseract();
     const imageBuffer = Buffer.from(base64Data, "base64");
-    if (imageBuffer.length === 0) {
-      log.warn("OCR: Buffer immagine vuoto");
+    if (imageBuffer.length < 50) {
+      log.warn("OCR: Immagine troppo piccola");
       return null;
     }
 
-    log.info(`OCR: Riconoscimento in corso (${Math.round(imageBuffer.length / 1024)} KB)...`);
-    const { data } = await Tesseract.recognize(imageBuffer, "ita+eng", {
+    log.info(`OCR: Riconoscimento (${Math.round(imageBuffer.length / 1024)} KB)...`);
+    const { data } = await _tesseract.recognize(imageBuffer, "ita+eng", {
       logger: (m: { status: string; progress: number }) => {
         if (m.progress > 0 && m.progress < 1) {
           log.info(`OCR: ${m.status} ${Math.round(m.progress * 100)}%`);
@@ -43,7 +40,7 @@ export async function ocrExtractText(base64Data: string): Promise<string | null>
       },
     });
     const text = data.text.trim();
-    log.info(`OCR: Estratti ${text.length} caratteri`);
+    log.info(`OCR: ${text.length} caratteri estratti`);
     return text.length > 5 ? text : null;
   } catch (err) {
     log.error("OCR: Riconoscimento fallito", err);
