@@ -5,6 +5,7 @@ import {
   analyzeUrl,
   isStructuredContent,
 } from "../agents/multimodal.agent.js";
+import { log } from "../services/logger.js";
 import type { CaptureSource } from "../types.js";
 
 export async function capturesRoutes(app: FastifyInstance) {
@@ -35,16 +36,24 @@ export async function capturesRoutes(app: FastifyInstance) {
       return reply.status(400).send({ error: "imageBase64 is required" });
     }
 
+    log.info(`POST /captures/image: ${mimeType}, source=${source}`);
     const analysis = await analyzeImage(imageBase64, mimeType);
 
     if (!isStructuredContent(analysis.content_type, analysis.confidence)) {
+      log.info(
+        `POST /captures/image: SKIPPED — type=${analysis.content_type}, conf=${analysis.confidence}`,
+      );
       return reply.status(200).send({
         skipped: true,
         reason: "no_structured_content",
         content_type: analysis.content_type,
+        confidence: analysis.confidence,
       });
     }
 
+    log.info(
+      `POST /captures/image: OK — text="${analysis.extracted_text.slice(0, 80)}"`,
+    );
     const result = await processCapture({
       rawText: analysis.extracted_text,
       source,

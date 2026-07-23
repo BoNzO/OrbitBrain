@@ -1,5 +1,7 @@
 import { config } from "../config.js";
 import { getClient } from "./client.js";
+import { log } from "../services/logger.js";
+import { ocrExtractText } from "../services/ocr.js";
 
 export interface MultimodalResult {
   has_structured_content: boolean;
@@ -69,8 +71,12 @@ export async function analyzeImage(
   base64Data: string,
   mimeType: string,
 ): Promise<MultimodalResult> {
-  // Prova prima con LLM vision (se il modello lo supporta)
+  const imgSize = Math.round((base64Data.length * 0.75) / 1024);
+  log.info(`analyzeImage: ${mimeType}, ${imgSize} KB`);
+
+  // 1. Prova LLM vision
   try {
+    log.info("Vision: Invio richiesta al LLM...");
     const response = await getClient().chat.completions.create({
       model: config.opencode.model,
       messages: [
@@ -93,56 +99,53 @@ export async function analyzeImage(
     });
 
     const raw = response.choices[0]?.message?.content;
+    log.info(
+      `Vision: Risposta ${raw ? (raw === "Not Found" ? "'Not Found'" : raw.slice(0, 100)) : "vuota"}`,
+    );
+
     if (raw && raw !== "{}" && raw !== "Not Found") {
       try {
         const parsed = JSON.parse(raw);
-        if (parsed.confidence > 0) return parsed;
-      } catch {
-        /* fallback a OCR */
+        if (parsed.confidence > 0) {
+          log.info(
+            `Vision: Successo — content_type=${parsed.content_type}, confidence=${parsed.confidence}`,
+          );
+          return parsed;
+        }
+      } catch (parseErr) {
+        log.warn("Vision: Risposta JSON non valida", parseErr);
       }
     }
-  } catch {
-    /* fallback a OCR */
+  } catch (err) {
+    log.warn("Vision: Chiamata fallita", err);
   }
 
-  // Fallback: Tesseract OCR
-  try {
-    const Tesseract = await import("tesseract.js");
-    const imageBuffer = Buffer.from(base64Data, "base64");
-    const { data } = await Tesseract.recognize(imageBuffer, "ita+eng", {
-      logger: () => {},
-    });
-    const text = data.text.trim();
-
-    if (text.length > 5) {
-      return {
-        has_structured_content: true,
-        content_type: "note",
-        extracted_text: text.slice(0, 300),
-        intent_hint: "ricordare queste informazioni",
-        planet_hint: "generico",
-        confidence: 0.7,
-      };
-    }
-
+  // 2. Fallback OCR
+  log.info("Vision: Fallback OCR...");
+  const ocrText = await ocrExtractText(base64Data);
+  if (ocrText) {
+    log.info(`analyzeImage: OCR OK — ${ocrText.slice(0, 100)}`);
     return {
-      has_structured_content: false,
-      content_type: "other",
-      extracted_text: "",
-      intent_hint: "",
-      planet_hint: "",
-      confidence: 0,
-    };
-  } catch {
-    return {
-      has_structured_content: false,
-      content_type: "other",
-      extracted_text: "",
-      intent_hint: "",
-      planet_hint: "",
-      confidence: 0,
+      has_structured_content: true,
+      content_type: "note",
+      extracted_text: ocrText.slice(0, 300),
+      intent_hint: "ricordare queste informazioni",
+      planet_hint: "generico",
+      confidence: 0.7,
     };
   }
+
+  log.info(
+    "analyzeImage: Nessun contenuto rilevato (LLM + OCR entrambi falliti)",
+  );
+  return {
+    has_structured_content: false,
+    content_type: "other",
+    extracted_text: "",
+    intent_hint: "",
+    planet_hint: "",
+    confidence: 0,
+  };
 }
 
 const URL_SYSTEM_PROMPT = `Sei un sistema di estrazione cognitiva per un'app ADHD.

@@ -11,6 +11,8 @@ import { semanticEngineRoutes } from "./routes/semantic-engine.js";
 import { createEvolutionWorker } from "./queues/queue.client.js";
 import { processEvolutionJob } from "./queues/evolution.worker.js";
 import { runFullCycle } from "./services/semantic-engine.service.js";
+import { log } from "./services/logger.js";
+import { initOcr } from "./services/ocr.js";
 
 const app = Fastify({ logger: true });
 await app.register(cors, {
@@ -26,6 +28,12 @@ await app.register(semanticEngineRoutes);
 app.get("/health", async () => ({ status: "ok", version: "0.1.0" }));
 
 initDb(config.db.path);
+
+// Pre-carica OCR (Tesseract) in background
+initOcr().catch((err) => log.error("Server: OCR init error", err));
+
+const opencodeModel = config.opencode.model;
+log.info(`Server: Avvio su :${config.port}, LLM model=${opencodeModel}`);
 
 if (config.nodeEnv !== "test") {
   const worker = createEvolutionWorker(async (job) =>
