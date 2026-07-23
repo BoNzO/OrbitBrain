@@ -194,12 +194,16 @@ export default function OnboardingPage() {
               </div>
               {/* Apple Notes icon */}
               <div
-                className="w-16 h-16 rounded-2xl bg-gradient-to-b from-yellow-500 to-orange-500
-                flex items-center justify-center shadow-lg shadow-orange-500/20"
+                className="w-20 h-20 rounded-2xl bg-gradient-to-br from-yellow-400 via-yellow-500 to-orange-400
+                flex items-center justify-center shadow-xl shadow-orange-500/30 relative overflow-hidden"
               >
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="white">
-                  <rect x="4" y="2" width="16" height="20" rx="3" />
-                </svg>
+                <div className="absolute inset-2 rounded-lg bg-white/90 flex flex-col gap-1 p-2.5">
+                  <div className="h-1 w-12 rounded-full bg-gray-300 mx-auto" />
+                  <div className="h-1 w-16 rounded-full bg-gray-200 mt-2" />
+                  <div className="h-1 w-14 rounded-full bg-gray-200 mt-1" />
+                  <div className="h-1 w-10 rounded-full bg-gray-200 mt-1" />
+                </div>
+                <div className="absolute top-0 left-0 right-0 h-2 bg-yellow-300 rounded-t-2xl" />
               </div>
               <PrivacyBox className="max-w-sm" />
               <Button onClick={next} size="md">
