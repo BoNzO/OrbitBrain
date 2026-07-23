@@ -1,12 +1,20 @@
-@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap");
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --font-cinzel: "Cinzel", serif;
-  --font-dm-sans: "DM Sans", sans-serif;
+  --font-display:
+    "Cinzel", "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-body: "DM Sans", "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "SF Mono", "Fira Code", monospace;
+
+  --tracking-logo: 0.18em;
+  --tracking-wide: 0.08em;
+  --tracking-wider: 0.12em;
+  --tracking-widest: 0.18em;
+
   --planet-glow: #7c3aed;
   --planet-primary: #5b21b6;
   --planet-accent: #a78bfa;

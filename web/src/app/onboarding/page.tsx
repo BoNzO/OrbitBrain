@@ -113,11 +113,14 @@ export default function OnboardingPage() {
                 <div className="absolute -inset-10 rounded-full bg-gradient-to-b from-brand-600/5 to-transparent blur-3xl" />
               </div>
               <div>
-                <p className="font-display text-4xl text-white tracking-[0.15em] mb-2">
+                <p
+                  className="font-display text-5xl text-white tracking-logo mb-3"
+                  style={{ textShadow: "0 0 40px rgba(139,92,246,0.3)" }}
+                >
                   MIRROR
                 </p>
-                <p className="font-body text-gray-500 text-sm max-w-xs leading-relaxed">
-                  Mental Input & Reflection Router
+                <p className="font-display text-gray-500 text-xs tracking-wider max-w-xs leading-loose">
+                  Mental Input &amp; Reflection Router
                 </p>
                 <p className="font-body text-gray-600 text-xs mt-3 max-w-[250px] leading-relaxed">
                   La tua mente. Mappata. Compresa. Riflessa.
@@ -140,7 +143,7 @@ export default function OnboardingPage() {
             <div className="flex-1 flex flex-col items-center justify-center px-6 text-center gap-8">
               <StepBadge number={2} />
               <div>
-                <p className="font-display text-xl text-white tracking-wider mb-2">
+                <p className="font-display text-xl text-white tracking-wider mb-3">
                   Scopri cos&apos;è MIRROR
                 </p>
                 <p className="font-body text-gray-500 text-xs max-w-[280px] leading-relaxed">

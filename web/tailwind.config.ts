@@ -30,8 +30,15 @@ const config: Config = {
         },
       },
       fontFamily: {
-        display: ["var(--font-cinzel)", "serif"],
-        body: ["var(--font-dm-sans)", "sans-serif"],
+        display: ["var(--font-display)"],
+        body: ["var(--font-body)"],
+        mono: ["var(--font-mono)"],
+      },
+      letterSpacing: {
+        logo: "var(--tracking-logo)",
+        wide: "var(--tracking-wide)",
+        wider: "var(--tracking-wider)",
+        widest: "var(--tracking-widest)",
       },
       animation: {
         orbit: "orbit 20s linear infinite",
