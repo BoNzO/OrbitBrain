@@ -78,7 +78,7 @@ export async function analyzeImage(
   try {
     log.info("Vision: Invio richiesta al LLM...");
     const response = await getClient().chat.completions.create({
-      model: config.opencode.model,
+      model: config.multimodal.model,
       messages: [
         {
           role: "user",

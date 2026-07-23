@@ -23,4 +23,7 @@ export const config = {
   },
   redis: { url: process.env.REDIS_URL ?? "redis://localhost:6379" },
   proxy: process.env.HTTP_PROXY || process.env.HTTPS_PROXY || "",
+  multimodal: {
+    model: process.env.OPENCODE_MULTIMODAL_MODEL ?? "MiniMax-M3",
+  },
 } as const;
