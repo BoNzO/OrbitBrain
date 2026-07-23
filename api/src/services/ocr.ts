@@ -18,7 +18,9 @@ export async function initOcr(): Promise<void> {
   }
 }
 
-export async function ocrExtractText(base64Data: string): Promise<string | null> {
+export async function ocrExtractText(
+  base64Data: string,
+): Promise<string | null> {
   if (!_tesseract) {
     log.info("OCR: Import modulo...");
     _tesseract = await importTesseract();
@@ -31,7 +33,9 @@ export async function ocrExtractText(base64Data: string): Promise<string | null>
       return null;
     }
 
-    log.info(`OCR: Riconoscimento (${Math.round(imageBuffer.length / 1024)} KB)...`);
+    log.info(
+      `OCR: Riconoscimento (${Math.round(imageBuffer.length / 1024)} KB)...`,
+    );
     const { data } = await _tesseract.recognize(imageBuffer, "ita+eng", {
       logger: (m: { status: string; progress: number }) => {
         if (m.progress > 0 && m.progress < 1) {

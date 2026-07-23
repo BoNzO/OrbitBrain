@@ -125,14 +125,54 @@ export async function analyzeImage(
   const ocrText = await ocrExtractText(base64Data);
   if (ocrText) {
     log.info(`analyzeImage: OCR OK — ${ocrText.slice(0, 100)}`);
-    return {
-      has_structured_content: true,
-      content_type: "note",
-      extracted_text: ocrText.slice(0, 300),
-      intent_hint: "ricordare queste informazioni",
-      planet_hint: "generico",
-      confidence: 0.7,
-    };
+
+    // Invia il testo OCR al LLM per analisi e spiegazione
+    log.info("Vision: Analisi LLM del testo OCR...");
+    try {
+      const analysisResponse = await getClient().chat.completions.create({
+        model: config.opencode.model,
+        messages: [
+          {
+            role: "system",
+            content:
+              "Sei un assistente che analizza testi estratti da screenshot tramite OCR. " +
+              "Spiega cosa contiene il testo, qual è il tema principale, e riscrivilo in modo chiaro e strutturato. " +
+              "Rispondi in italiano.",
+          },
+          {
+            role: "user",
+            content: `Testo estratto da un'immagine tramite OCR:\n\n${ocrText.slice(0, 2000)}`,
+          },
+        ],
+        max_tokens: 500,
+        temperature: 0.3,
+      });
+
+      const analysis = analysisResponse.choices[0]?.message?.content ?? "";
+      log.info(`Vision: Analisi LLM completata (${analysis.length} caratteri)`);
+
+      // Combina analisi LLM + OCR + immagine (data URI)
+      const fullText = `${analysis}\n\n---\nTesto OCR originale:\n${ocrText.slice(0, 500)}\n\n![immagine](data:${mimeType};base64,${base64Data.slice(0, 100)}...[truncata])`;
+
+      return {
+        has_structured_content: true,
+        content_type: "note",
+        extracted_text: fullText.slice(0, 1000),
+        intent_hint: "analizzare questa immagine",
+        planet_hint: "generico",
+        confidence: 0.8,
+      };
+    } catch (err) {
+      log.warn("Vision: Analisi LLM del testo OCR fallita, uso solo OCR", err);
+      return {
+        has_structured_content: true,
+        content_type: "note",
+        extracted_text: `Testo estratto dall'immagine:\n${ocrText.slice(0, 1000)}`,
+        intent_hint: "ricordare queste informazioni",
+        planet_hint: "generico",
+        confidence: 0.7,
+      };
+    }
   }
 
   log.info(
