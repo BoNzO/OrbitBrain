@@ -1,6 +1,7 @@
 {
   "name": "orbitbrain",
   "private": true,
+  "packageManager": "pnpm@10.17.1",
   "scripts": {
     "dev": "pnpm -r --parallel run dev",
     "test": "pnpm -r test",
