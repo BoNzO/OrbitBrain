@@ -64,7 +64,10 @@ export async function generateStageSprite(
     await assembleSpriteSheet(frameUrls, stage);
   const baseKey = `planets/${genome.planet_id}/${stage.toLowerCase()}`;
   const anchorBuffer = Buffer.from(
-    await fetch(frameUrls[0]).then((r) => r.arrayBuffer()),
+    await fetch(frameUrls[0]).then(async (r) => {
+      const buf = await r.arrayBuffer();
+      return Buffer.from(buf);
+    }),
   );
 
   const [spritesheetUrl, anchorUrl] = await Promise.all([

@@ -37,7 +37,7 @@ vi.mock("../src/agents/multimodal.agent.js", () => ({
     content_type: "photo",
     description: "Foto della lista della spesa con latte, pane e pasta",
     extracted_text: "",
-    intent_hint: null,
+    intent_hint: "",
     planet_hint: "quotidiano",
     confidence: 0.92,
   }),
@@ -88,10 +88,13 @@ describe("Multimodal Capture Routes", () => {
     vi.mocked(analyzeImage).mockResolvedValueOnce({
       has_structured_content: false,
       content_type: "other",
+      screenshot_type: null,
+      title_hint: null,
       description: "",
       extracted_text: "",
-      intent_hint: null,
+      intent_hint: "",
       planet_hint: "",
+      key_data: { date: null, amount: null, people: [], location: null },
       confidence: 0,
     });
     const res = await app.inject({

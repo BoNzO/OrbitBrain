@@ -20,7 +20,14 @@ export const STAGE_LABELS: Record<PlanetStage, string> = {
 export type OrbitalState =
   "ATTIVO" | "IN_CROCIERA" | "IN_DERIVA" | "GHIACCIATO" | "RIAVVICINAMENTO";
 export type CaptureSource =
-  "text" | "voice" | "screenshot" | "camera" | "clipboard" | "link" | "share";
+  | "text"
+  | "voice"
+  | "screenshot"
+  | "camera"
+  | "camera_roll"
+  | "clipboard"
+  | "link"
+  | "share";
 export type NoteSource = "capture" | "apple_notes" | "manual" | "paste";
 export type IntentUrgency = "oggi" | "settimana" | "indefinito";
 export type IntentStatus = "open" | "done" | "archived";

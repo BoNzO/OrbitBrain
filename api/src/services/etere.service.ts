@@ -165,7 +165,7 @@ export async function searchEtere(
     JOIN planets p ON n.planet_id = p.id
     WHERE vec.embedding MATCH ?
   `;
-  const params: (string | Float32Array)[] = [
+  const params: (string | number | Float32Array)[] = [
     JSON.stringify(queryEmbedding.values),
   ];
   if (planetId) {

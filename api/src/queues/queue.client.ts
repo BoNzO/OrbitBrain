@@ -1,5 +1,6 @@
 import { Queue, Worker } from "bullmq";
 import { config } from "../config.js";
+import { log } from "../services/logger.js";
 import type { PlanetEvolutionJob } from "../types.js";
 
 const connection = { url: config.redis.url };
@@ -12,9 +13,12 @@ export function getEvolutionQueue(): Queue<PlanetEvolutionJob> {
       defaultJobOptions: {
         attempts: 3,
         backoff: { type: "exponential", delay: 5000 },
+        removeOnFail: { count: 10 },
       },
     });
-    _queue.on("error", () => {});
+    _queue.on("error", (err) => {
+      log.error("[Evolution Queue] Redis connection error:", err);
+    });
   }
   return _queue;
 }
@@ -26,6 +30,14 @@ export function createEvolutionWorker(
     connection,
     concurrency: 1,
   });
-  worker.on("error", () => {});
+  worker.on("error", (err) => {
+    log.error("[Evolution Worker] Redis connection error:", err);
+  });
+  worker.on("failed", (job, err) => {
+    log.error(
+      `[Evolution Worker] Job ${job?.id ?? "unknown"} failed after ${job?.attemptsMade ?? 0} attempts:`,
+      err,
+    );
+  });
   return worker;
 }

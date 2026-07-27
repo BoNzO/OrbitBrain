@@ -132,27 +132,26 @@ export async function analyzeImage(
     if (raw && raw !== "{}" && raw !== "Not Found") {
       const parsed = extractJson(raw);
       if (parsed && (parsed as any).confidence > 0) {
+        const p = parsed as any;
         log.info(
-          `Vision: Successo — content_type=${parsed.content_type}, confidence=${parsed.confidence}`,
+          `Vision: Successo — content_type=${p.content_type}, confidence=${p.confidence}`,
         );
         return {
-          has_structured_content: parsed.has_structured_content ?? false,
-          content_type: parsed.content_type ?? "other",
-          screenshot_type: parsed.screenshot_type ?? null,
-          title_hint: parsed.title_hint ?? null,
-          description: parsed.description ?? "",
-          extracted_text: parsed.extracted_text ?? "",
-          intent_hint: parsed.intent_hint ?? "",
-          planet_hint: parsed.planet_hint ?? "",
+          has_structured_content: p.has_structured_content ?? false,
+          content_type: p.content_type ?? "other",
+          screenshot_type: p.screenshot_type ?? null,
+          title_hint: p.title_hint ?? null,
+          description: p.description ?? "",
+          extracted_text: p.extracted_text ?? "",
+          intent_hint: p.intent_hint ?? "",
+          planet_hint: p.planet_hint ?? "",
           key_data: {
-            date: parsed.key_data?.date ?? null,
-            amount: parsed.key_data?.amount ?? null,
-            people: Array.isArray(parsed.key_data?.people)
-              ? parsed.key_data.people
-              : [],
-            location: parsed.key_data?.location ?? null,
+            date: p.key_data?.date ?? null,
+            amount: p.key_data?.amount ?? null,
+            people: Array.isArray(p.key_data?.people) ? p.key_data.people : [],
+            location: p.key_data?.location ?? null,
           },
-          confidence: parsed.confidence ?? 0,
+          confidence: p.confidence ?? 0,
         };
       }
     }
@@ -278,12 +277,11 @@ export async function analyzeUrl(url: string): Promise<
       throw new Error("SSRF blocked after resolution");
     }
 
-    // Size limit: reject responses larger than 10MB
-    const text = await pageRes.text();
-    if (text.length > 10 * 1024 * 1024) {
+    // Update the `text` reference from pageRes
+    html = pageRes.text;
+    if (html.length > 10 * 1024 * 1024) {
       throw new Error("Response too large (>10MB)");
     }
-    html = text;
   } catch {
     html = "";
   }

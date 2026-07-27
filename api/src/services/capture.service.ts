@@ -197,14 +197,13 @@ export async function processCapture(
   } else {
     const match =
       noteEmbedding.values.length > 0
-        ? findBestPlanetByEmbedding(noteEmbedding.values, centroids, planets)
+        ? findBestPlanetByEmbedding(noteEmbedding.values, centroids!, planets)
         : null;
     if (match) {
       planet = match.planet;
-    } else {
-      // fallback: assegna al primo pianeta (se embedding non disponibile)
-      planet = planets[0];
     }
+    // No match: planet stays null → note with planet_id = NULL
+    // Aggregator will assign it later
   }
 
   const noteId = randomUUID();
@@ -217,6 +216,7 @@ export async function processCapture(
   }
 
   if (planet) {
+    const pid = planet.id;
     let captureId = randomUUID();
 
     const insertAll = db.transaction(() => {
@@ -225,7 +225,7 @@ export async function processCapture(
          VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?)`,
       ).run(
         noteId,
-        planet.id,
+        pid,
         noteText,
         noteTitle,
         input.tags ? JSON.stringify(input.tags) : null,
@@ -243,7 +243,7 @@ export async function processCapture(
         input.rawText,
         input.audioTranscript ?? null,
         input.source,
-        planet.id,
+        pid,
         noteId,
         interpretation.type,
         noteText,
@@ -255,7 +255,7 @@ export async function processCapture(
            VALUES (?, ?, ?, ?, ?, ?, ?)`,
         ).run(
           randomUUID(),
-          planet.id,
+          pid,
           processedIntent.cleaned_text,
           processedIntent.urgency,
           processedIntent.event_date ?? null,
@@ -264,7 +264,7 @@ export async function processCapture(
         );
       }
 
-      incrementPlanetMass(planet.id);
+      incrementPlanetMass(pid);
     });
 
     insertAll();

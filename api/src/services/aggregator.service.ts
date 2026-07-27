@@ -156,8 +156,8 @@ export async function runAggregation(): Promise<void> {
     )
     .all() as { id: string; planet_id: string; embedding: string }[];
 
+  const planetCentroids = new Map<string, number[]>();
   if (allIndexed.length > 0) {
-    const planetCentroids = new Map<string, number[]>();
     for (const planet of planets) {
       const localNotes = allIndexed.filter((n) => n.planet_id === planet.id);
       if (localNotes.length < 2) continue;

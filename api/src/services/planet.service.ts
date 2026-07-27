@@ -10,6 +10,7 @@ function rowToPlanet(row: Record<string, unknown>): Planet {
       Planet,
       "color_palette" | "genome" | "stage_sprites" | "confirmed"
     >),
+    mass: (row.note_count as number) ?? (row.mass as number) ?? 0,
     color_palette: row.color_palette
       ? JSON.parse(row.color_palette as string)
       : null,
@@ -43,7 +44,7 @@ export function getPlanetById(id: string): Planet | null {
 
 export function getAllPlanets(confirmedOnly = true): Planet[] {
   const baseSql = `
-    SELECT p.*, COALESCE(COUNT(n.id), 0) as mass
+    SELECT p.*, COALESCE(COUNT(n.id), 0) as note_count
     FROM planets p
     LEFT JOIN notes n ON n.planet_id = p.id
   `;
@@ -126,38 +127,45 @@ export function confirmPlanet(planetId: string): void {
 export function deletePlanet(planetId: string): void {
   const db = getDb();
   db.pragma("foreign_keys = OFF");
+  try {
+    const del = db.transaction(() => {
+      // Clean vector tables first
+      const noteVecRowids = db
+        .prepare(
+          "SELECT vec_rowid FROM notes WHERE planet_id = ? AND vec_rowid IS NOT NULL",
+        )
+        .all(planetId) as { vec_rowid: number }[];
+      const intentVecRowids = db
+        .prepare(
+          "SELECT vec_rowid FROM intents WHERE planet_id = ? AND vec_rowid IS NOT NULL",
+        )
+        .all(planetId) as { vec_rowid: number }[];
+      const delNotesVec = db.prepare("DELETE FROM notes_vec WHERE rowid = ?");
+      for (const r of noteVecRowids) delNotesVec.run(r.vec_rowid);
+      const delIntentsVec = db.prepare(
+        "DELETE FROM intents_vec WHERE rowid = ?",
+      );
+      for (const r of intentVecRowids) delIntentsVec.run(r.vec_rowid);
 
-  // Clean vector tables first
-  const noteVecRowids = db
-    .prepare(
-      "SELECT vec_rowid FROM notes WHERE planet_id = ? AND vec_rowid IS NOT NULL",
-    )
-    .all(planetId) as { vec_rowid: number }[];
-  const intentVecRowids = db
-    .prepare(
-      "SELECT vec_rowid FROM intents WHERE planet_id = ? AND vec_rowid IS NOT NULL",
-    )
-    .all(planetId) as { vec_rowid: number }[];
-  const delNotesVec = db.prepare("DELETE FROM notes_vec WHERE rowid = ?");
-  for (const r of noteVecRowids) delNotesVec.run(r.vec_rowid);
-  const delIntentsVec = db.prepare("DELETE FROM intents_vec WHERE rowid = ?");
-  for (const r of intentVecRowids) delIntentsVec.run(r.vec_rowid);
-
-  db.prepare("DELETE FROM notes WHERE planet_id = ?").run(planetId);
-  db.prepare("DELETE FROM intents WHERE planet_id = ?").run(planetId);
-  db.prepare("DELETE FROM captures WHERE planet_id = ?").run(planetId);
-  db.prepare("DELETE FROM porta_oggi_history WHERE planet_id = ?").run(
-    planetId,
-  );
-  db.prepare("DELETE FROM energy_events WHERE planet_id = ?").run(planetId);
-  db.prepare(
-    "DELETE FROM planet_merge_proposals WHERE planet_a_id = ? OR planet_b_id = ?",
-  ).run(planetId, planetId);
-  db.prepare("DELETE FROM planet_split_proposals WHERE planet_id = ?").run(
-    planetId,
-  );
-  db.prepare("DELETE FROM planets WHERE id = ?").run(planetId);
-  db.pragma("foreign_keys = ON");
+      db.prepare("DELETE FROM notes WHERE planet_id = ?").run(planetId);
+      db.prepare("DELETE FROM intents WHERE planet_id = ?").run(planetId);
+      db.prepare("DELETE FROM captures WHERE planet_id = ?").run(planetId);
+      db.prepare("DELETE FROM porta_oggi_history WHERE planet_id = ?").run(
+        planetId,
+      );
+      db.prepare("DELETE FROM energy_events WHERE planet_id = ?").run(planetId);
+      db.prepare(
+        "DELETE FROM planet_merge_proposals WHERE planet_a_id = ? OR planet_b_id = ?",
+      ).run(planetId, planetId);
+      db.prepare("DELETE FROM planet_split_proposals WHERE planet_id = ?").run(
+        planetId,
+      );
+      db.prepare("DELETE FROM planets WHERE id = ?").run(planetId);
+    });
+    del();
+  } finally {
+    db.pragma("foreign_keys = ON");
+  }
 }
 
 export function moveNote(noteId: string, targetPlanetId: string): void {

@@ -4,7 +4,7 @@ import type { PlanetMergeProposal, PlanetSplitProposal } from "../types.js";
 import { randomUUID } from "crypto";
 
 function rowToMerge(r: Record<string, unknown>): PlanetMergeProposal {
-  return r as PlanetMergeProposal;
+  return r as unknown as PlanetMergeProposal;
 }
 
 export function getMergeProposals(): PlanetMergeProposal[] {
