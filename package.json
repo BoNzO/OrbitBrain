@@ -2,6 +2,10 @@
   "name": "orbitbrain",
   "private": true,
   "packageManager": "pnpm@10.17.1",
+  "engines": {
+    "node": ">=22.0.0 <25.0.0",
+    "pnpm": ">=10.0.0"
+  },
   "scripts": {
     "dev": "pnpm -r --parallel run dev",
     "test": "pnpm -r test",

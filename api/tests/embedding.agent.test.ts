@@ -10,6 +10,12 @@ vi.mock("openai", () => ({
     return { embeddings: { create: mockCreate } };
   }),
 }));
+vi.mock("@xenova/transformers", () => ({
+  pipeline: vi.fn().mockResolvedValue({
+    __esModule: true,
+    default: vi.fn(),
+  }),
+}));
 
 describe("EmbeddingAgent", () => {
   it("computes cosine similarity", () => {
