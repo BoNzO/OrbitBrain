@@ -8,6 +8,7 @@ interface Props {
   size?: number;
   scale?: number;
   className?: string;
+  color?: string;
 }
 
 export function PlanetCanvas({
@@ -15,13 +16,15 @@ export function PlanetCanvas({
   size = 128,
   scale = 2,
   className = "",
+  color,
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animatorRef = useRef<PlanetAnimator | null>(null);
   const [loaded, setLoaded] = useState(false);
 
   const sprite = planet.stage_sprites[planet.stage];
-  const glowColor = planet.genome?.visual_dna.palette.glow ?? "#5a8aff";
+  const glowColor =
+    color ?? planet.genome?.visual_dna.palette.glow ?? "#5B8DEF";
   const hasRings = planet.genome?.visual_dna.ring_system ?? false;
 
   useEffect(() => {

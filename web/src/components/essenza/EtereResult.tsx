@@ -21,32 +21,30 @@ export function EtereResult({ result, index }: Props) {
 
   return (
     <div
-      className="px-4 py-4 rounded-xl border border-void-700/15 bg-void-800/20 flex flex-col gap-2"
+      className="px-4 py-4 rounded-20 border border-line/15 bg-card flex flex-col gap-2"
       style={{ opacity: 1 - index * 0.06 }}
     >
-      <p className="font-body text-blue-200/90 text-sm leading-relaxed">
-        {result.content}
-      </p>
+      <p className="text-sm leading-relaxed text-ink-hi/90">{result.content}</p>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="font-display text-gray-500 text-xs">
+          <span className="text-xs text-ink-mid font-semibold">
             {result.planet_name}
           </span>
-          <span className="text-gray-700 text-xs">·</span>
-          <span className="font-body text-gray-600 text-xs">{date}</span>
-          <span className="text-gray-700 text-xs">·</span>
-          <span className="font-body text-gray-700 text-xs">
+          <span className="text-xs text-ink-low">·</span>
+          <span className="text-xs text-ink-mid">{date}</span>
+          <span className="text-xs text-ink-low">·</span>
+          <span className="text-xs text-ink-low">
             {SOURCE_LABELS[result.source] ?? result.source}
           </span>
         </div>
         <div className="flex items-center gap-1.5">
-          <div className="w-12 h-0.5 bg-void-700 rounded-full overflow-hidden">
+          <div className="w-12 h-0.5 bg-elevated rounded-full overflow-hidden">
             <div
-              className="h-full rounded-full bg-blue-700/60"
+              className="h-full rounded-full bg-violet-mid/60"
               style={{ width: `${pct}%` }}
             />
           </div>
-          <span className="font-body text-gray-600 text-xs">{pct}%</span>
+          <span className="text-xs text-ink-mid">{pct}%</span>
         </div>
       </div>
     </div>

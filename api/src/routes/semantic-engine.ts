@@ -15,7 +15,7 @@ import {
   getUnsurfacedInsights,
   markInsightSeen,
 } from "../services/reasoning.service.js";
-import { getEtereStats } from "../services/etere.service.js";
+import { getEtereStats, searchEtere } from "../services/etere.service.js";
 
 export async function semanticEngineRoutes(app: FastifyInstance) {
   app.get("/engine/status", async (_req, reply) =>
@@ -28,6 +28,21 @@ export async function semanticEngineRoutes(app: FastifyInstance) {
   });
 
   app.get("/etere/stats", async (_req, reply) => reply.send(getEtereStats()));
+
+  app.post<{ Body: { query: string; limit?: number; planet_id?: string } }>(
+    "/etere/search",
+    async (req, reply) => {
+      const { query, limit, planet_id } = req.body;
+      if (!query || typeof query !== "string") {
+        return reply.status(400).send({ error: "query is required" });
+      }
+      const results = await searchEtere(query, {
+        limit,
+        planetId: planet_id,
+      });
+      return reply.send({ results, count: results.length });
+    },
+  );
 
   app.get("/insights", async (_req, reply) =>
     reply.send(getUnsurfacedInsights()),

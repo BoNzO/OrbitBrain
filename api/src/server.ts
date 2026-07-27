@@ -1,6 +1,9 @@
 import Fastify from "fastify";
 import cors from "@fastify/cors";
 import "dotenv/config";
+import { readFileSync, existsSync } from "fs";
+import { join, dirname } from "path";
+import { fileURLToPath } from "url";
 import { initDb } from "./db/client.js";
 import { config } from "./config.js";
 import { capturesRoutes } from "./routes/captures.js";
@@ -8,11 +11,16 @@ import { planetsRoutes } from "./routes/planets.js";
 import { surfaceRoutes } from "./routes/surface.js";
 import { importRoutes } from "./routes/import.js";
 import { semanticEngineRoutes } from "./routes/semantic-engine.js";
+import { intentsRoutes } from "./routes/intents.js";
 import { createEvolutionWorker } from "./queues/queue.client.js";
 import { processEvolutionJob } from "./queues/evolution.worker.js";
 import { runFullCycle } from "./services/semantic-engine.service.js";
+import { indexPendingNotes } from "./services/etere.service.js";
 import { log } from "./services/logger.js";
 import { initOcr } from "./services/ocr.js";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const UPLOADS_DIR = join(__dirname, "public", "uploads");
 
 const app = Fastify({ logger: true });
 await app.register(cors, {
@@ -25,7 +33,29 @@ await app.register(planetsRoutes);
 await app.register(surfaceRoutes);
 await app.register(importRoutes);
 await app.register(semanticEngineRoutes);
+await app.register(intentsRoutes);
 app.get("/health", async () => ({ status: "ok", version: "0.1.0" }));
+app.get("/uploads/*", async (req, reply) => {
+  const filename = (req.params as any)["*"];
+  const filepath = join(UPLOADS_DIR, filename);
+  if (!existsSync(filepath))
+    return reply.status(404).send({ error: "Not found" });
+  const ext = filename.split(".").pop()?.toLowerCase() ?? "png";
+  const mime: Record<string, string> = {
+    jpg: "image/jpeg",
+    jpeg: "image/jpeg",
+    png: "image/png",
+    webp: "image/webp",
+    gif: "image/gif",
+    avif: "image/avif",
+  };
+  try {
+    const data = readFileSync(filepath);
+    return reply.type(mime[ext] ?? "image/png").send(data);
+  } catch {
+    return reply.status(404).send({ error: "Not found" });
+  }
+});
 
 initDb(config.db.path);
 
@@ -56,7 +86,15 @@ function scheduleNightlyEngine() {
   console.log("[Scheduler] Nightly engine scheduled");
 }
 
-if (config.nodeEnv !== "test") scheduleNightlyEngine();
+if (config.nodeEnv !== "test") {
+  scheduleNightlyEngine();
+  // Initial indexing for pending notes (background, non-blocking)
+  indexPendingNotes(50)
+    .then((n) => {
+      if (n > 0) log.info(`[Etere] Indexed ${n} pending notes at startup`);
+    })
+    .catch(() => {});
+}
 
 try {
   await app.listen({ port: config.port, host: "0.0.0.0" });

@@ -3,7 +3,7 @@ import { useState } from "react";
 
 interface Props {
   onSubmit: (rawText: string) => void;
-  sending: boolean;
+  sending?: boolean;
   placeholder?: string;
 }
 
@@ -28,15 +28,15 @@ export function CaptureField({ onSubmit, sending, placeholder }: Props) {
         }
         placeholder={placeholder ?? "Cosa ti passa per la mente?"}
         rows={4}
-        className="w-full bg-void-800/50 border border-void-700/30 rounded-2xl px-4 py-4
-          text-blue-100 font-body text-sm focus:outline-none focus:border-brand-600/50 resize-none"
+        className="w-full bg-card border border-line/20 rounded-2xl px-4 py-4
+          text-ink-hi placeholder-ink-low/50 font-body text-sm focus:outline-none focus:border-violet/30 resize-none"
       />
       {text.trim() && (
         <button
           onClick={handleSubmit}
           disabled={sending}
-          className="self-end px-6 py-2 font-display text-xs tracking-widest text-brand-300
-            border border-brand-800/30 rounded-lg hover:border-brand-600/70 transition-all disabled:opacity-50"
+          className="self-end px-6 py-2 text-sm font-semibold text-violet-mid
+            border border-violet/30 rounded-lg hover:border-violet/60 transition-all disabled:opacity-40"
         >
           {sending ? "..." : "invia"}
         </button>

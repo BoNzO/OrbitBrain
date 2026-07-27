@@ -1,6 +1,8 @@
 import { randomUUID } from "crypto";
 import { getDb } from "../db/client.js";
 import { interpretCapture } from "../agents/interpretation.agent.js";
+import { processNoteContent } from "../agents/note-processor.agent.js";
+import { processIntentText } from "../agents/intent-processor.agent.js";
 import {
   generateEmbedding,
   cosineSimilarity,
@@ -21,6 +23,8 @@ interface ProcessCaptureInput {
   audioTranscript?: string;
   title?: string;
   tags?: string[];
+  imageUrl?: string | null;
+  ocrText?: string;
 }
 
 interface ProcessCaptureResult {
@@ -31,7 +35,16 @@ interface ProcessCaptureResult {
   evolved: boolean;
 }
 
+let centroidsCache: { data: Map<string, number[]>; timestamp: number } | null =
+  null;
+const CENTROIDS_TTL = 5000; // 5 seconds
+
 function computePlanetCentroids(): Map<string, number[]> {
+  // Return cached centroids if still valid
+  if (centroidsCache && Date.now() - centroidsCache.timestamp < CENTROIDS_TTL) {
+    return centroidsCache.data;
+  }
+
   const db = getDb();
   const rows = db
     .prepare(
@@ -60,7 +73,13 @@ function computePlanetCentroids(): Map<string, number[]> {
       sum.map((v) => v / count),
     );
   }
+
+  centroidsCache = { data: centroids, timestamp: Date.now() };
   return centroids;
+}
+
+export function invalidateCentroidsCache(): void {
+  centroidsCache = null;
 }
 
 function findBestPlanetByEmbedding(
@@ -87,6 +106,38 @@ export async function processCapture(
   const db = getDb();
   const planets = getAllPlanets(false);
   const planetNames = planets.map((p) => p.name);
+
+  // Temporal check: if the text contains temporal references, force intent
+  const temporalWords = [
+    "domani",
+    "oggi",
+    "stasera",
+    "stanotte",
+    "dopodomani",
+    "lunedì",
+    "lunedì",
+    "martedì",
+    "martedì",
+    "mercoledì",
+    "mercoledì",
+    "giovedì",
+    "giovedì",
+    "venerdì",
+    "venerdì",
+    "sabato",
+    "domenica",
+    "settimana",
+    "mese prossimo",
+    "prossima",
+    "entro",
+    "scade",
+    "scadenza",
+    "subito",
+    "urgente",
+  ];
+  const lower = input.rawText.toLowerCase().trim();
+  const hasTemporal = temporalWords.some((t) => lower.includes(t));
+
   const interpretation = await interpretCapture(input.rawText, planetNames);
 
   if (interpretation.needs_clarification) {
@@ -112,8 +163,31 @@ export async function processCapture(
     };
   }
 
-  const noteEmbedding = await generateEmbedding(interpretation.content);
-  const centroids = computePlanetCentroids();
+  // Process note content per source type
+  let noteTitle = input.title ?? null;
+  let noteText = interpretation.content;
+
+  if (
+    input.source === "text" ||
+    input.source === "clipboard" ||
+    input.source === "share"
+  ) {
+    const processed = await processNoteContent(input.rawText, input.source);
+    noteText = processed.text;
+    noteTitle = processed.title ?? noteTitle;
+  }
+
+  let noteEmbedding: Awaited<ReturnType<typeof generateEmbedding>> = {
+    values: [],
+    model: "",
+    dimensions: 0,
+  };
+  let centroids: Map<string, number[]> | null = null;
+
+  if (planets.length > 0) {
+    noteEmbedding = await generateEmbedding(noteText);
+    centroids = computePlanetCentroids();
+  }
 
   let planet: Planet | null = null;
   let evolved = false;
@@ -135,49 +209,67 @@ export async function processCapture(
 
   const noteId = randomUUID();
 
+  // Process intent before transaction
+  let processedIntent: Awaited<ReturnType<typeof processIntentText>> | null =
+    null;
+  if (interpretation.type === "intent" || hasTemporal) {
+    processedIntent = await processIntentText(input.rawText);
+  }
+
   if (planet) {
-    db.prepare(
-      `INSERT INTO notes (id, planet_id, text, title, original_tags, embedding, etere_indexed, source)
-       VALUES (?, ?, ?, ?, ?, ?, 1, ?)`,
-    ).run(
-      noteId,
-      planet.id,
-      interpretation.content,
-      input.title ?? null,
-      input.tags ? JSON.stringify(input.tags) : null,
-      JSON.stringify(noteEmbedding.values),
-      "capture",
-    );
+    let captureId = randomUUID();
 
-    const captureId = randomUUID();
-    db.prepare(
-      `INSERT INTO captures (id, raw_text, audio_transcript, source, planet_id, note_id, interpreted_type, interpreted_content)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    ).run(
-      captureId,
-      input.rawText,
-      input.audioTranscript ?? null,
-      input.source,
-      planet.id,
-      noteId,
-      interpretation.type,
-      interpretation.content,
-    );
-
-    if (interpretation.type === "intent") {
+    const insertAll = db.transaction(() => {
       db.prepare(
-        `INSERT INTO intents (id, planet_id, text, urgency, source_capture_id)
-         VALUES (?, ?, ?, ?, ?)`,
+        `INSERT INTO notes (id, planet_id, text, title, original_tags, embedding, etere_indexed, source, image_url, ocr_text)
+         VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?)`,
       ).run(
-        randomUUID(),
+        noteId,
         planet.id,
-        interpretation.content,
-        interpretation.urgency ?? "indefinito",
-        captureId,
+        noteText,
+        noteTitle,
+        input.tags ? JSON.stringify(input.tags) : null,
+        JSON.stringify(noteEmbedding.values),
+        "capture",
+        input.imageUrl ?? null,
+        input.ocrText ?? null,
       );
-    }
 
-    incrementPlanetMass(planet.id);
+      db.prepare(
+        `INSERT INTO captures (id, raw_text, audio_transcript, source, planet_id, note_id, interpreted_type, interpreted_content)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      ).run(
+        captureId,
+        input.rawText,
+        input.audioTranscript ?? null,
+        input.source,
+        planet.id,
+        noteId,
+        interpretation.type,
+        noteText,
+      );
+
+      if (processedIntent) {
+        db.prepare(
+          `INSERT INTO intents (id, planet_id, text, urgency, event_date, event_summary, source_capture_id)
+           VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        ).run(
+          randomUUID(),
+          planet.id,
+          processedIntent.cleaned_text,
+          processedIntent.urgency,
+          processedIntent.event_date ?? null,
+          processedIntent.event_summary ?? null,
+          captureId,
+        );
+      }
+
+      incrementPlanetMass(planet.id);
+    });
+
+    insertAll();
+    invalidateCentroidsCache();
+
     const updatedPlanet = { ...planet, mass: planet.mass + 1 };
     const evolvedPlanet = checkEvolution(updatedPlanet);
     evolved = evolvedPlanet.stage !== planet.stage;
@@ -188,31 +280,42 @@ export async function processCapture(
       .get(captureId) as Capture;
     return { capture, planet, needsClarification: false, evolved };
   } else {
-    db.prepare(
-      `INSERT INTO notes (id, planet_id, text, title, original_tags, embedding, etere_indexed, source)
-       VALUES (?, ?, ?, ?, ?, ?, 1, ?)`,
-    ).run(
-      noteId,
-      null,
-      interpretation.content,
-      input.title ?? null,
-      input.tags ? JSON.stringify(input.tags) : null,
-      JSON.stringify(noteEmbedding.values),
-      "capture",
-    );
+    // No planet — wrap in transaction too
+    let captureId = randomUUID();
 
-    const captureId = randomUUID();
-    db.prepare(
-      `INSERT INTO captures (id, raw_text, audio_transcript, source, interpreted_type, interpreted_content)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-    ).run(
-      captureId,
-      input.rawText,
-      input.audioTranscript ?? null,
-      input.source,
-      interpretation.type,
-      interpretation.content,
-    );
+    const insertAll = db.transaction(() => {
+      db.prepare(
+        `INSERT INTO notes (id, planet_id, text, title, original_tags, embedding, etere_indexed, source, image_url, ocr_text)
+         VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?)`,
+      ).run(
+        noteId,
+        null,
+        noteText,
+        noteTitle,
+        input.tags ? JSON.stringify(input.tags) : null,
+        JSON.stringify(noteEmbedding.values),
+        "capture",
+        input.imageUrl ?? null,
+        input.ocrText ?? null,
+      );
+
+      db.prepare(
+        `INSERT INTO captures (id, raw_text, audio_transcript, source, planet_id, note_id, interpreted_type, interpreted_content)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      ).run(
+        captureId,
+        input.rawText,
+        input.audioTranscript ?? null,
+        input.source,
+        null,
+        noteId,
+        interpretation.type,
+        noteText,
+      );
+    });
+
+    insertAll();
+    invalidateCentroidsCache();
 
     const capture = db
       .prepare("SELECT * FROM captures WHERE id = ?")

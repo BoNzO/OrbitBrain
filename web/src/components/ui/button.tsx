@@ -8,10 +8,9 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variants = {
   primary:
-    "bg-brand-600 hover:bg-brand-500 text-white shadow-lg shadow-brand-600/20",
-  secondary:
-    "bg-void-800 border border-void-700 text-brand-300 hover:bg-void-700 hover:border-void-600",
-  ghost: "text-brand-400/60 hover:text-brand-300 bg-transparent",
+    "bg-gradient-to-b from-[#7A6CF0] to-[#5C4DE0] text-white shadow-[0_6px_18px_-6px_rgba(108,93,232,0.65)]",
+  secondary: "bg-elevated border border-line-soft text-ink-hi hover:bg-card-2",
+  ghost: "text-violet-mid bg-transparent font-semibold",
 };
 
 const sizes = {
@@ -29,7 +28,7 @@ export function Button({
 }: Props) {
   return (
     <button
-      className={`font-display tracking-widest rounded-xl transition-all duration-300
+      className={`font-sans font-semibold rounded-14 transition-all duration-300
         ${variants[variant]} ${sizes[size]} ${className}`}
       {...props}
     >

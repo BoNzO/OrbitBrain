@@ -1,20 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Cinzel, DM_Sans } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import { ClipboardWatcher } from "@/components/capture/ClipboardWatcher";
+import { NavBar } from "@/components/ui/NavBar";
 
-const cinzel = Cinzel({
+const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans",
   display: "swap",
-  variable: "--font-display",
-});
-
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  display: "swap",
-  variable: "--font-body",
 });
 
 export const metadata: Metadata = {
@@ -33,7 +26,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  themeColor: "#01000a",
+  themeColor: "#08080D",
 };
 
 export default function RootLayout({
@@ -44,10 +37,11 @@ export default function RootLayout({
   return (
     <html lang="it" className="dark">
       <body
-        className={`bg-void-950 text-blue-100 font-body antialiased ${cinzel.variable} ${dmSans.variable}`}
+        className={`bg-[#08080D] text-[#F5F5F8] font-sans antialiased ${inter.variable}`}
       >
         <ClipboardWatcher />
         {children}
+        <NavBar />
       </body>
     </html>
   );

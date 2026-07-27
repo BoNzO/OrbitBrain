@@ -1,0 +1,1420 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MIRROR — Componenti UI (Pianeta / Vista Dettaglio)</title>
+    <style>
+      :root {
+        --bg: #06060b;
+        --card: #101018;
+        --card-2: #161620;
+        --card-3: #1c1c28;
+        --border: rgba(255, 255, 255, 0.08);
+        --text-hi: #f5f5f8;
+        --text-mid: #9c9cae;
+        --text-low: #5f5f76;
+        --violet: #6c5de8;
+        --violet-2: #8b7cf6;
+        --green: #2fd9a8;
+        --red: #e85b5b;
+
+        --p-creativita-core: #e8934a;
+        --p-fotografia: #2fbfa0;
+        --p-scrittura: #3aaee0;
+        --p-design: #e85b7a;
+        --p-idee: #e87a3a;
+        --p-ispirazione: #7a6be8;
+
+        --radius-phone: 38px;
+        --radius-lg: 18px;
+        --radius-md: 12px;
+        --font:
+          "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text-hi);
+        font-family: var(--font);
+        padding: 40px 20px 90px;
+      }
+      h1.page-title {
+        font-size: 14px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--text-low);
+        margin: 0 0 6px;
+      }
+      h2.page-sub {
+        font-size: 26px;
+        margin: 0 0 6px;
+        font-weight: 700;
+      }
+      p.page-desc {
+        color: var(--text-mid);
+        font-size: 14.5px;
+        margin: 0 0 44px;
+        max-width: 640px;
+      }
+
+      /* ============ PHONE FRAME ============ */
+      .phones-row {
+        display: flex;
+        gap: 22px;
+        overflow-x: auto;
+        padding-bottom: 20px;
+        margin-bottom: 60px;
+      }
+      .phone-block {
+        flex: 0 0 auto;
+        width: 280px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+      }
+      .phone {
+        width: 280px;
+        height: 640px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-phone);
+        padding: 16px 18px 18px;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .statusbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 0 2px 14px;
+        color: var(--text-hi);
+      }
+      .statusbar svg {
+        opacity: 0.9;
+      }
+
+      .caption {
+        text-align: center;
+      }
+      .caption .num {
+        font-size: 12px;
+        color: var(--violet-2);
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+      .caption .t {
+        font-size: 15px;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      .caption .d {
+        font-size: 12.5px;
+        color: var(--text-mid);
+        line-height: 1.4;
+        max-width: 250px;
+        margin: 0 auto;
+      }
+
+      /* nav row inside phone */
+      .screen-nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+      .nav-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: var(--card-2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-hi);
+        flex-shrink: 0;
+      }
+      .nav-icon.plain {
+        background: transparent;
+      }
+      .screen-title {
+        font-size: 19px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .nav-actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      /* ---- planet hero (3.1) ---- */
+      .planet-hero-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 6px 0 18px;
+      }
+      .status-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11.5px;
+        color: var(--green);
+        background: rgba(47, 217, 168, 0.12);
+        padding: 5px 11px;
+        border-radius: 100px;
+        margin-bottom: 14px;
+      }
+      .status-chip .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--green);
+      }
+      .planet-hero {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 30% 26%,
+          #fbcb94 0%,
+          var(--p-creativita-core) 40%,
+          #7a3410 72%,
+          #2a1508 100%
+        );
+        box-shadow:
+          0 0 60px -6px rgba(232, 147, 74, 0.55),
+          inset -14px -14px 30px rgba(0, 0, 0, 0.5);
+      }
+
+      .stat-trio {
+        display: flex;
+        justify-content: space-around;
+        padding: 18px 0 10px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 14px;
+      }
+      .stat-trio .s {
+        text-align: center;
+      }
+      .stat-trio .s .n {
+        font-size: 22px;
+        font-weight: 700;
+      }
+      .stat-trio .s .l {
+        font-size: 11px;
+        color: var(--text-low);
+        margin-top: 2px;
+      }
+
+      .section-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+      .section-row .h {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text-mid);
+      }
+      .section-row .link {
+        font-size: 11.5px;
+        color: var(--violet-2);
+        font-weight: 600;
+      }
+
+      .mini-list-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 0;
+      }
+      .mini-thumb {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        flex-shrink: 0;
+      }
+      .mini-list-item .txt {
+        flex: 1;
+        min-width: 0;
+      }
+      .mini-list-item .txt .t {
+        font-size: 12.5px;
+        font-weight: 600;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .mini-list-item .txt .d {
+        font-size: 10.5px;
+        color: var(--text-low);
+      }
+      .mini-list-item .when {
+        font-size: 10.5px;
+        color: var(--text-low);
+      }
+
+      /* fab */
+      .fab {
+        position: absolute;
+        bottom: 70px;
+        right: 18px;
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: linear-gradient(180deg, #7c6ef2, #5849da);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        box-shadow: 0 10px 24px -6px rgba(108, 93, 232, 0.8);
+      }
+      .phone-tabbar {
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        padding-top: 14px;
+        margin-top: auto;
+        border-top: 1px solid var(--border);
+      }
+      .tabbar-icon {
+        color: var(--text-mid);
+      }
+      .tabbar-icon.active {
+        color: var(--violet-2);
+      }
+
+      /* ---- tabs 3.2 ---- */
+      .seg-tabs {
+        display: flex;
+        gap: 22px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 14px;
+      }
+      .seg-tab {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--text-mid);
+        padding-bottom: 10px;
+        position: relative;
+      }
+      .seg-tab.active {
+        color: var(--text-hi);
+      }
+      .seg-tab.active::after {
+        content: "";
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--violet-2);
+        border-radius: 2px;
+      }
+
+      .cluster-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .cluster-item:last-child {
+        border-bottom: none;
+      }
+      .cluster-orb {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        box-shadow: inset -6px -6px 12px rgba(0, 0, 0, 0.5);
+      }
+      .cluster-item .txt {
+        flex: 1;
+      }
+      .cluster-item .txt .t {
+        font-size: 13.5px;
+        font-weight: 600;
+      }
+      .cluster-item .txt .d {
+        font-size: 11px;
+        color: var(--text-low);
+        margin-top: 1px;
+      }
+      .chev {
+        color: var(--text-low);
+      }
+
+      /* ---- note list 3.3 ---- */
+      .note-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 4px;
+        border-bottom: 1px solid var(--border);
+      }
+      .note-item:last-child {
+        border-bottom: none;
+      }
+      .note-item .txt .t {
+        font-size: 13.5px;
+        font-weight: 600;
+      }
+      .note-item .txt .d {
+        font-size: 11px;
+        color: var(--text-low);
+        margin-top: 2px;
+      }
+
+      /* ---- note open 3.4 ---- */
+      .note-open-title {
+        font-size: 19px;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      .note-open-date {
+        font-size: 12px;
+        color: var(--violet-2);
+        font-weight: 600;
+        margin-bottom: 16px;
+      }
+      .note-open-body {
+        font-size: 13px;
+        color: #d6d6e2;
+        line-height: 1.65;
+      }
+      .note-open-body p {
+        margin: 0 0 16px;
+      }
+      .note-open-body ul {
+        margin: 0;
+        padding-left: 18px;
+      }
+      .note-open-body li {
+        margin-bottom: 5px;
+      }
+      .note-toolbar {
+        display: flex;
+        justify-content: space-around;
+        padding-top: 14px;
+        margin-top: auto;
+        border-top: 1px solid var(--border);
+      }
+      .note-toolbar .ic {
+        color: var(--text-mid);
+      }
+
+      /* ---- action sheet 3.5 ---- */
+      .sheet-backdrop {
+        flex: 1;
+        position: relative;
+      }
+      .action-sheet {
+        position: absolute;
+        top: 0;
+        right: -18px;
+        left: auto;
+        width: 230px;
+        background: var(--card-3);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        padding: 18px;
+        box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.7);
+      }
+      .sheet-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      .sheet-planet {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 30% 26%,
+          #fbcb94 0%,
+          var(--p-creativita-core) 40%,
+          #7a3410 72%,
+          #2a1508 100%
+        );
+        flex-shrink: 0;
+      }
+      .sheet-head .t {
+        font-size: 14.5px;
+        font-weight: 700;
+      }
+      .sheet-head .d {
+        font-size: 11px;
+        color: var(--green);
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-top: 2px;
+      }
+      .sheet-close {
+        margin-left: auto;
+        color: var(--text-mid);
+        cursor: pointer;
+      }
+      .sheet-item {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 9px 2px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text-hi);
+        cursor: pointer;
+      }
+      .sheet-item .ic {
+        width: 18px;
+        color: var(--violet-2);
+        display: flex;
+        justify-content: center;
+      }
+      .sheet-item.danger {
+        color: var(--red);
+      }
+      .sheet-item.danger .ic {
+        color: var(--red);
+      }
+      .sheet-divider {
+        height: 1px;
+        background: var(--border);
+        margin: 10px 0;
+      }
+
+      /* ============ COMPONENT LIBRARY ============ */
+      .lib-section {
+        max-width: 1500px;
+        margin: 0 auto 60px;
+      }
+      .lib-head {
+        font-size: 13px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--violet-2);
+        font-weight: 700;
+        margin: 0 0 18px;
+        padding-top: 34px;
+        border-top: 1px solid var(--border);
+      }
+      .lib-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 20px;
+      }
+      .lib-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .lib-card .name {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-mid);
+        margin-top: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1 class="page-title">MIRROR · UI Kit</h1>
+    <h2 class="page-sub">Componenti estratti — "Pianeta / Vista Dettaglio"</h2>
+    <p class="page-desc">
+      5 schermate mobile ricostruite in HTML/CSS/SVG: panoramica pianeta,
+      cluster interni, lista note, nota aperta, menu azioni. Ogni blocco è
+      riutilizzabile.
+    </p>
+
+    <div class="phones-row">
+      <!-- 3.1 PANORAMICA PIANETA -->
+      <div class="phone-block">
+        <div class="phone">
+          <div class="statusbar"><span>9:41</span><span>📶 📡 🔋</span></div>
+          <div class="screen-nav">
+            <div class="nav-icon plain">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M15 19l-7-7 7-7"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+            <div class="nav-actions">
+              <div class="nav-icon">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M12 5v14M5 12h14"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </div>
+              <div class="nav-icon">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                  <circle cx="5" cy="12" r="1.6" fill="currentColor" />
+                  <circle cx="12" cy="12" r="1.6" fill="currentColor" />
+                  <circle cx="19" cy="12" r="1.6" fill="currentColor" />
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="screen-title">
+            Creatività
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+              <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" />
+            </svg>
+          </div>
+
+          <div class="planet-hero-wrap">
+            <div class="status-chip" style="margin-top: 8px">
+              <span class="dot"></span>Orbita attiva
+            </div>
+            <div class="planet-hero"></div>
+          </div>
+
+          <div class="stat-trio">
+            <div class="s">
+              <div class="n">142</div>
+              <div class="l">Note</div>
+            </div>
+            <div class="s">
+              <div class="n">18</div>
+              <div class="l">Intents</div>
+            </div>
+            <div class="s">
+              <div class="n">6</div>
+              <div class="l">Cluster</div>
+            </div>
+          </div>
+
+          <div class="section-row">
+            <div class="h">Attività recente</div>
+            <div class="link">Vedi tutto</div>
+          </div>
+          <div class="mini-list-item">
+            <div
+              class="mini-thumb"
+              style="
+                background: radial-gradient(
+                  circle at 30% 26%,
+                  #8fe0e8,
+                  #3aaee0 55%,
+                  #0a2f4a
+                );
+              "
+            ></div>
+            <div class="txt">
+              <div class="t">Idee per progetto video</div>
+              <div class="d">Nota</div>
+            </div>
+            <div class="when">Oggi</div>
+          </div>
+          <div class="mini-list-item">
+            <div
+              class="mini-thumb"
+              style="
+                background: radial-gradient(
+                  circle at 30% 26%,
+                  #f2a9bf,
+                  var(--p-design) 55%,
+                  #3a0f1f
+                );
+              "
+            ></div>
+            <div class="txt">
+              <div class="t">Moodboard nuova collezione</div>
+              <div class="d">Nota</div>
+            </div>
+            <div class="when">Ieri</div>
+          </div>
+          <div class="mini-list-item">
+            <div
+              class="mini-thumb"
+              style="
+                background: radial-gradient(
+                  circle at 30% 26%,
+                  #c9bbff,
+                  var(--p-ispirazione) 55%,
+                  #1a1240
+                );
+              "
+            ></div>
+            <div class="txt">
+              <div class="t">Riferimenti visivi</div>
+              <div class="d">Nota</div>
+            </div>
+            <div class="when">3 giorni fa</div>
+          </div>
+
+          <div class="phone-tabbar">
+            <div class="tabbar-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="3"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                />
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="9"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  opacity=".5"
+                />
+              </svg>
+            </div>
+            <div class="tabbar-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M3 12h4l2-7 4 14 2-7h6"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+            <div class="tabbar-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <circle cx="7" cy="8" r="2.2" />
+                <circle cx="17" cy="8" r="2.2" />
+                <circle cx="12" cy="17" r="2.2" />
+              </svg>
+            </div>
+          </div>
+          <div class="fab">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 5v14M5 12h14"
+                stroke="#fff"
+                stroke-width="2.4"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
+        </div>
+        <div class="caption">
+          <div class="num">3.1</div>
+          <div class="t">Panoramica Pianeta</div>
+          <div class="d">
+            Panoramica del pianeta con attività recente e statistiche.
+          </div>
+        </div>
+      </div>
+
+      <!-- 3.2 CLUSTER INTERNI -->
+      <div class="phone-block">
+        <div class="phone">
+          <div class="statusbar"><span>9:41</span><span>📶 📡 🔋</span></div>
+          <div class="screen-nav">
+            <div style="display: flex; align-items: center; gap: 8px">
+              <div class="nav-icon plain">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M15 19l-7-7 7-7"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </div>
+              <div class="screen-title" style="font-size: 17px">Creatività</div>
+            </div>
+            <div class="nav-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                <circle cx="5" cy="12" r="1.6" fill="currentColor" />
+                <circle cx="12" cy="12" r="1.6" fill="currentColor" />
+                <circle cx="19" cy="12" r="1.6" fill="currentColor" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="seg-tabs">
+            <div class="seg-tab active">Cluster</div>
+            <div class="seg-tab">Note</div>
+            <div class="seg-tab">Intents</div>
+          </div>
+
+          <div class="cluster-item">
+            <div
+              class="cluster-orb"
+              style="
+                background: radial-gradient(
+                  circle at 30% 26%,
+                  #f2a9bf,
+                  var(--p-idee) 55%,
+                  #3a0f1f
+                );
+              "
+            ></div>
+            <div class="txt">
+              <div class="t">Progetti Video</div>
+              <div class="d">39 note</div>
+            </div>
+            <div class="chev">›</div>
+          </div>
+          <div class="cluster-item">
+            <div
+              class="cluster-orb"
+              style="
+                background: radial-gradient(
+                  circle at 30% 26%,
+                  #8fe8cb,
+                  var(--p-fotografia) 55%,
+                  #0a3a2f
+                );
+              "
+            ></div>
+            <div class="txt">
+              <div class="t">Fotografia</div>
+              <div class="d">19 note</div>
+            </div>
+            <div class="chev">›</div>
+          </div>
+          <div class="cluster-item">
+            <div
+              class="cluster-orb"
+              style="
+                background: radial-gradient(
+                  circle at 30% 26%,
+                  #8fe0e8,
+                  var(--p-scrittura) 55%,
+                  #0a2f4a
+                );
+              "
+            ></div>
+            <div class="txt">
+              <div class="t">Scrittura</div>
+              <div class="d">34 note</div>
+            </div>
+            <div class="chev">›</div>
+          </div>
+          <div class="cluster-item">
+            <div
+              class="cluster-orb"
+              style="
+                background: radial-gradient(
+                  circle at 30% 26%,
+                  #f2a9bf,
+                  var(--p-design) 55%,
+                  #3a0f1f
+                );
+              "
+            ></div>
+            <div class="txt">
+              <div class="t">Design &amp; Grafica</div>
+              <div class="d">22 note</div>
+            </div>
+            <div class="chev">›</div>
+          </div>
+          <div class="cluster-item">
+            <div
+              class="cluster-orb"
+              style="
+                background: radial-gradient(
+                  circle at 30% 26%,
+                  #fbcb94,
+                  var(--p-creativita-core) 55%,
+                  #2a1508
+                );
+              "
+            ></div>
+            <div class="txt">
+              <div class="t">Idee Future</div>
+              <div class="d">15 note</div>
+            </div>
+            <div class="chev">›</div>
+          </div>
+          <div class="cluster-item">
+            <div
+              class="cluster-orb"
+              style="
+                background: radial-gradient(
+                  circle at 30% 26%,
+                  #c9bbff,
+                  var(--p-ispirazione) 55%,
+                  #1a1240
+                );
+              "
+            ></div>
+            <div class="txt">
+              <div class="t">Ispirazione</div>
+              <div class="d">24 note</div>
+            </div>
+            <div class="chev">›</div>
+          </div>
+
+          <div
+            class="fab"
+            style="
+              position: static;
+              align-self: center;
+              margin-top: auto;
+              margin-bottom: 6px;
+            "
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 5v14M5 12h14"
+                stroke="#fff"
+                stroke-width="2.4"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
+        </div>
+        <div class="caption">
+          <div class="num">3.2</div>
+          <div class="t">Cluster Interni</div>
+          <div class="d">I cluster tematici interni rilevati dal motore.</div>
+        </div>
+      </div>
+
+      <!-- 3.3 LISTA NOTE -->
+      <div class="phone-block">
+        <div class="phone">
+          <div class="statusbar"><span>9:41</span><span>📶 📡 🔋</span></div>
+          <div class="screen-nav">
+            <div style="display: flex; align-items: center; gap: 8px">
+              <div class="nav-icon plain">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M15 19l-7-7 7-7"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </div>
+              <div class="screen-title" style="font-size: 17px">
+                Progetti Video
+              </div>
+            </div>
+            <div class="nav-actions">
+              <div class="nav-icon">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M12 5v14M5 12h14"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </div>
+              <div class="nav-icon">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                  <circle cx="5" cy="12" r="1.6" fill="currentColor" />
+                  <circle cx="12" cy="12" r="1.6" fill="currentColor" />
+                  <circle cx="19" cy="12" r="1.6" fill="currentColor" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top: 6px">
+            <div class="note-item">
+              <div class="txt">
+                <div class="t">Idee per progetto video</div>
+                <div class="d">Oggi</div>
+              </div>
+              <div class="chev">›</div>
+            </div>
+            <div class="note-item">
+              <div class="txt">
+                <div class="t">Storyboard concept</div>
+                <div class="d">Ieri</div>
+              </div>
+              <div class="chev">›</div>
+            </div>
+            <div class="note-item">
+              <div class="txt">
+                <div class="t">Riferimenti cinematografici</div>
+                <div class="d">3 giorni fa</div>
+              </div>
+              <div class="chev">›</div>
+            </div>
+            <div class="note-item">
+              <div class="txt">
+                <div class="t">Color grading idee</div>
+                <div class="d">6 giorni fa</div>
+              </div>
+              <div class="chev">›</div>
+            </div>
+            <div class="note-item">
+              <div class="txt">
+                <div class="t">Shot list</div>
+                <div class="d">1 settimana fa</div>
+              </div>
+              <div class="chev">›</div>
+            </div>
+            <div class="note-item">
+              <div class="txt">
+                <div class="t">Location scouting</div>
+                <div class="d">1 settimana fa</div>
+              </div>
+              <div class="chev">›</div>
+            </div>
+          </div>
+
+          <div
+            class="fab"
+            style="
+              position: static;
+              align-self: center;
+              margin-top: auto;
+              margin-bottom: 6px;
+            "
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 5v14M5 12h14"
+                stroke="#fff"
+                stroke-width="2.4"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
+        </div>
+        <div class="caption">
+          <div class="num">3.3</div>
+          <div class="t">Lista Note</div>
+          <div class="d">
+            Tutte le note appartenenti al cluster selezionato.
+          </div>
+        </div>
+      </div>
+
+      <!-- 3.4 NOTA APERTA -->
+      <div class="phone-block">
+        <div class="phone">
+          <div class="statusbar"><span>9:41</span><span>📶 📡 🔋</span></div>
+          <div class="screen-nav">
+            <div class="nav-icon plain">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M15 19l-7-7 7-7"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+            <div class="nav-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                <circle cx="5" cy="12" r="1.6" fill="currentColor" />
+                <circle cx="12" cy="12" r="1.6" fill="currentColor" />
+                <circle cx="19" cy="12" r="1.6" fill="currentColor" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="note-open-title">Idee per progetto video</div>
+          <div class="note-open-date">Oggi, 14:32</div>
+          <div class="note-open-body">
+            <p>
+              <strong style="color: var(--text-hi)">Concept:</strong> Un viaggio
+              attraverso città invisibili. Ogni luogo rappresenta uno stato
+              mentale diverso.
+            </p>
+            <p>
+              <strong style="color: var(--text-hi)">Palette colori:</strong>
+              blu, viola, arancio bruciato.
+            </p>
+            <p style="margin-bottom: 6px">
+              <strong style="color: var(--text-hi)">Riferimenti:</strong>
+            </p>
+            <ul>
+              <li>Blade Runner 2049</li>
+              <li>Inception</li>
+              <li>Her</li>
+            </ul>
+          </div>
+
+          <div class="note-toolbar">
+            <div class="ic">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M12 3l2.6 5.9L21 9.8l-4.5 4.2L17.6 21 12 17.8 6.4 21l1.1-6.9L3 9.8l6.4-.9z"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                />
+              </svg>
+            </div>
+            <div class="ic">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M20 12l-7 7-9-9V4h6z"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                />
+                <circle cx="9" cy="9" r="1.4" fill="currentColor" />
+              </svg>
+            </div>
+            <div class="ic">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M12 3v13m0-13l4 4m-4-4l-4 4M6 17v3h12v-3"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+            <div class="ic">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M9 15L15 9M8 13l-2 2a3.5 3.5 0 004.9 4.9l2-2M16 11l2-2a3.5 3.5 0 00-4.9-4.9l-2 2"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                />
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div class="caption">
+          <div class="num">3.4</div>
+          <div class="t">Nota Aperta</div>
+          <div class="d">Visualizzazione completa della nota selezionata.</div>
+        </div>
+      </div>
+
+      <!-- 3.5 AZIONI PIANETA -->
+      <div class="phone-block">
+        <div class="phone">
+          <div class="statusbar"><span>9:41</span><span>📶 📡 🔋</span></div>
+          <div class="screen-nav">
+            <div class="nav-icon plain">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M15 19l-7-7 7-7"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+            <div class="nav-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                <circle cx="5" cy="12" r="1.6" fill="currentColor" />
+                <circle cx="12" cy="12" r="1.6" fill="currentColor" />
+                <circle cx="19" cy="12" r="1.6" fill="currentColor" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="sheet-backdrop">
+            <div class="action-sheet" style="right: 0">
+              <div class="sheet-head">
+                <div class="sheet-planet"></div>
+                <div>
+                  <div class="t">Creatività</div>
+                  <div class="d">
+                    <span
+                      class="dot"
+                      style="
+                        width: 6px;
+                        height: 6px;
+                        border-radius: 50%;
+                        background: var(--green);
+                        display: inline-block;
+                      "
+                    ></span
+                    >Orbita attiva
+                  </div>
+                </div>
+                <div class="sheet-close">✕</div>
+              </div>
+
+              <div class="sheet-item">
+                <span class="ic"
+                  ><svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="9"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                    />
+                    <path
+                      d="M12 8v8M8 12h8"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                    /></svg></span
+                >Nuova nota
+              </div>
+              <div class="sheet-item">
+                <span class="ic"
+                  ><svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <rect
+                      x="4"
+                      y="4"
+                      width="16"
+                      height="16"
+                      rx="4"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                    />
+                    <path
+                      d="M8.5 12.5l2 2 5-5"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                    /></svg></span
+                >Nuovo intent
+              </div>
+              <div class="sheet-item">
+                <span class="ic"
+                  ><svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <circle cx="7" cy="8" r="2" />
+                    <circle cx="17" cy="8" r="2" />
+                    <circle cx="12" cy="17" r="2" /></svg></span
+                >Nuovo cluster
+              </div>
+
+              <div class="sheet-divider"></div>
+
+              <div class="sheet-item">
+                <span class="ic"
+                  ><svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M4 20l1-4.5L15.5 5A2 2 0 0118.4 7.9L8 18.4z"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                    /></svg></span
+                >Modifica pianeta
+              </div>
+              <div class="sheet-item">
+                <span class="ic"
+                  ><svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M4 15v4h16v-4M8 9l4-5 4 5M12 4v12"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                    /></svg></span
+                >Esporta contenuto
+              </div>
+              <div class="sheet-item">
+                <span class="ic"
+                  ><svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <circle
+                      cx="8"
+                      cy="8"
+                      r="2.4"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                    />
+                    <circle
+                      cx="17"
+                      cy="6"
+                      r="2.4"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                    />
+                    <circle
+                      cx="17"
+                      cy="18"
+                      r="2.4"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                    /></svg></span
+                >Condividi pianeta
+              </div>
+
+              <div class="sheet-divider"></div>
+
+              <div class="sheet-item">
+                <span class="ic"
+                  ><svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M12 3a5 5 0 00-5 5v3.3c0 .7-.3 1.4-.8 1.9L5 15h14l-1.2-1.8c-.5-.5-.8-1.2-.8-1.9V8a5 5 0 00-5-5z"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                    /></svg></span
+                >Impostazioni notifiche
+              </div>
+              <div class="sheet-item">
+                <span class="ic"
+                  ><svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <rect
+                      x="4"
+                      y="7"
+                      width="16"
+                      height="13"
+                      rx="2"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                    />
+                    <path
+                      d="M4 7l2-3h12l2 3"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                    /></svg></span
+                >Archivio pianeta
+              </div>
+
+              <div class="sheet-divider"></div>
+
+              <div class="sheet-item danger">
+                <span class="ic"
+                  ><svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M5 7h14M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2m-8 0l1 13h8l1-13"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                    /></svg></span
+                >Elimina pianeta
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="caption">
+          <div class="num">3.5</div>
+          <div class="t">Azioni Pianeta</div>
+          <div class="d">
+            Azioni disponibili per gestire il pianeta e i suoi contenuti.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ COMPONENT LIBRARY ============ -->
+    <div class="lib-section">
+      <div class="lib-head">Libreria — elementi isolati</div>
+      <div class="lib-grid">
+        <div class="lib-card">
+          <div class="status-chip"><span class="dot"></span>Orbita attiva</div>
+          <div class="name">Status chip</div>
+        </div>
+
+        <div class="lib-card">
+          <div class="stat-trio" style="border: none; padding: 0">
+            <div class="s">
+              <div class="n">142</div>
+              <div class="l">Note</div>
+            </div>
+            <div class="s">
+              <div class="n">18</div>
+              <div class="l">Intents</div>
+            </div>
+            <div class="s">
+              <div class="n">6</div>
+              <div class="l">Cluster</div>
+            </div>
+          </div>
+          <div class="name">Stat trio</div>
+        </div>
+
+        <div class="lib-card">
+          <div class="cluster-item" style="border: none; padding: 0">
+            <div
+              class="cluster-orb"
+              style="
+                background: radial-gradient(
+                  circle at 30% 26%,
+                  #8fe8cb,
+                  var(--p-fotografia) 55%,
+                  #0a3a2f
+                );
+              "
+            ></div>
+            <div class="txt">
+              <div class="t">Fotografia</div>
+              <div class="d">19 note</div>
+            </div>
+            <div class="chev">›</div>
+          </div>
+          <div class="name">Cluster item</div>
+        </div>
+
+        <div class="lib-card">
+          <div class="note-item" style="border: none; padding: 0">
+            <div class="txt">
+              <div class="t">Storyboard concept</div>
+              <div class="d">Ieri</div>
+            </div>
+            <div class="chev">›</div>
+          </div>
+          <div class="name">Note list item</div>
+        </div>
+
+        <div class="lib-card">
+          <div class="sheet-item" style="padding: 0">
+            <span class="ic"
+              ><svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="9"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                />
+                <path
+                  d="M12 8v8M8 12h8"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                /></svg></span
+            >Nuova nota
+          </div>
+          <div class="name">Action sheet item</div>
+        </div>
+
+        <div class="lib-card">
+          <div class="sheet-item danger" style="padding: 0">
+            <span class="ic"
+              ><svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M5 7h14M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2m-8 0l1 13h8l1-13"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                /></svg></span
+            >Azione distruttiva
+          </div>
+          <div class="name">Action sheet item · danger</div>
+        </div>
+
+        <div class="lib-card" style="align-items: center">
+          <div class="fab" style="position: static">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 5v14M5 12h14"
+                stroke="#fff"
+                stroke-width="2.4"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
+          <div class="name">FAB</div>
+        </div>
+
+        <div class="lib-card" style="align-items: center">
+          <div class="planet-hero" style="width: 90px; height: 90px"></div>
+          <div class="name">Planet hero (grande)</div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

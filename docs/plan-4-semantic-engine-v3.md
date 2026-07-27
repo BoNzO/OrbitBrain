@@ -2,6 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development. Steps use `- [ ]` syntax for tracking.
 
+> **Design System**: See `docs/mirror-design-system.html` for authoritative design tokens (colors, typography, spacing, radii, components, iconography).
+
 **Prerequisito:** Piano 1 v3 completato. Piano 2 consigliato (per genome agent).
 
 **Goal:** Implementare il Motore Semantico — il cuore differenziante di MIRROR v3. Non è un classificatore passivo ma un ragionatore continuo composto da tre sotto-sistemi:

@@ -104,6 +104,8 @@ export interface Note {
   original_date: string | null;
   original_tags: string[];
   cluster_id: string | null;
+  image_url: string | null;
+  ocr_text: string | null;
   created_at: string;
 }
 

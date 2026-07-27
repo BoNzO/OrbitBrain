@@ -1,0 +1,1 @@
+ALTER TABLE notes ADD COLUMN ocr_text TEXT;

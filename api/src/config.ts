@@ -5,7 +5,7 @@ export const config = {
   nodeEnv: process.env.NODE_ENV ?? "development",
   opencode: {
     apiKey: process.env.OPENCODE_API_KEY ?? "",
-    baseUrl: process.env.OPENCODE_BASE_URL ?? "https://api.opencode.ai/v1",
+    baseUrl: process.env.OPENCODE_BASE_URL ?? "https://opencode.ai/zen/go/v1",
     model: process.env.OPENCODE_MODEL ?? "deepseek-v4-pro",
   },
   db: { path: process.env.DATABASE_PATH ?? "./mirror.db" },
@@ -24,6 +24,9 @@ export const config = {
   redis: { url: process.env.REDIS_URL ?? "redis://localhost:6379" },
   proxy: process.env.HTTP_PROXY || process.env.HTTPS_PROXY || "",
   multimodal: {
-    model: process.env.OPENCODE_MULTIMODAL_MODEL ?? "MiniMax-M3",
+    model: process.env.OPENCODE_MULTIMODAL_MODEL ?? "minimax-m3",
+  },
+  embedding: {
+    model: process.env.OPENCODE_EMBEDDING_MODEL ?? "all-MiniLM-L6-v2",
   },
 } as const;

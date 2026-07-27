@@ -36,13 +36,7 @@ export async function ocrExtractText(
     log.info(
       `OCR: Riconoscimento (${Math.round(imageBuffer.length / 1024)} KB)...`,
     );
-    const { data } = await _tesseract.recognize(imageBuffer, "ita+eng", {
-      logger: (m: { status: string; progress: number }) => {
-        if (m.progress > 0 && m.progress < 1) {
-          log.info(`OCR: ${m.status} ${Math.round(m.progress * 100)}%`);
-        }
-      },
-    });
+    const { data } = await _tesseract.recognize(imageBuffer, "ita+eng");
     const text = data.text.trim();
     log.info(`OCR: ${text.length} caratteri estratti`);
     return text.length > 5 ? text : null;

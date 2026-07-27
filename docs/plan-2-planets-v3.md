@@ -2,6 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development. Steps use `- [ ]` syntax for tracking.
 
+> **Design System**: See `docs/mirror-design-system.html` for authoritative design tokens (colors, typography, spacing, radii, components, iconography).
+
 **Prerequisito:** Piano 1 v3 completato.
 
 **Goal:** Generare pianeti pixel art isometrici per ogni Mondo cognitivo. Sostituisce il Creature Generator della v2. La logica di pipeline è analoga (Genome → Replicate → Sprite), ma il prompt è cosmologico invece che botanico, e lo stile visivo è **pixel art isometrica** (prospettiva 2.5D) invece di sprite animato flat.

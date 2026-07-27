@@ -1,29 +1,45 @@
-import { config } from "../config.js";
-import { getClient } from "./client.js";
+import { pipeline } from "@xenova/transformers";
+
+const MODEL = "Xenova/all-MiniLM-L6-v2";
+const DIMENSIONS = 384;
+
+let extractorPromise: Promise<any> | null = null;
+
+async function getExtractor(): Promise<any> {
+  if (!extractorPromise) {
+    extractorPromise = pipeline("feature-extraction", MODEL).catch((err) => {
+      console.error(
+        "[Embedding] Failed to load model, will retry on next call:",
+        err,
+      );
+      extractorPromise = null;
+      throw err;
+    });
+  }
+  return extractorPromise;
+}
 
 export async function generateEmbedding(
   text: string,
 ): Promise<{ values: number[]; model: string; dimensions: number }> {
   try {
-    const response = await getClient().embeddings.create({
-      model: config.opencode.model,
-      input: text,
-    });
-    if (!response.data?.[0]?.embedding) {
-      return { values: [], model: config.opencode.model, dimensions: 0 };
+    const ext = await getExtractor();
+    const result = await ext(text, { pooling: "mean", normalize: true });
+    if (!result || !result.data) {
+      return { values: [], model: MODEL, dimensions: 0 };
     }
     return {
-      values: response.data[0].embedding,
-      model: response.model,
-      dimensions: response.data[0].embedding.length,
+      values: Array.from(result.data) as number[],
+      model: MODEL,
+      dimensions: DIMENSIONS,
     };
   } catch {
-    return { values: [], model: config.opencode.model, dimensions: 0 };
+    return { values: [], model: MODEL, dimensions: 0 };
   }
 }
 
 export function cosineSimilarity(a: number[], b: number[]): number {
-  if (a.length === 0 || b.length === 0) return 0;
+  if (a.length === 0 || b.length === 0 || a.length !== b.length) return 0;
   const dot = a.reduce((sum, val, i) => sum + val * b[i], 0);
   const normA = Math.sqrt(a.reduce((sum, val) => sum + val * val, 0));
   const normB = Math.sqrt(b.reduce((sum, val) => sum + val * val, 0));

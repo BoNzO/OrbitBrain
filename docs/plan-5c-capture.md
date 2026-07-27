@@ -2,6 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+> **Design System**: See `docs/mirror-design-system.html` for authoritative design tokens (colors, typography, spacing, radii, components, iconography).
+
 **Prerequisito:** Piano 3 completato. API server Piano 1 in esecuzione.
 
 **Goal:** Implementare le quattro modalità di cattura passiva che trasformano MIRROR da "app di note" a "sistema che intercetta comportamenti esistenti":

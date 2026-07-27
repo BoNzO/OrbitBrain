@@ -34,9 +34,10 @@ vi.mock("../src/agents/interpretation.agent.js", () => ({
 vi.mock("../src/agents/multimodal.agent.js", () => ({
   analyzeImage: vi.fn().mockResolvedValue({
     has_structured_content: true,
-    content_type: "list",
-    extracted_text: "Comprare: latte, pane, pasta",
-    intent_hint: "lista della spesa",
+    content_type: "photo",
+    description: "Foto della lista della spesa con latte, pane e pasta",
+    extracted_text: "",
+    intent_hint: null,
     planet_hint: "quotidiano",
     confidence: 0.92,
   }),
@@ -82,11 +83,17 @@ describe("Multimodal Capture Routes", () => {
     expect(body.skipped).toBeFalsy();
   });
 
-  it("should skip non-structured images", async () => {
-    const { isStructuredContent } =
-      await import("../src/agents/multimodal.agent.js");
-    vi.mocked(isStructuredContent).mockReturnValueOnce(false);
-
+  it("should skip images with no analysis", async () => {
+    const { analyzeImage } = await import("../src/agents/multimodal.agent.js");
+    vi.mocked(analyzeImage).mockResolvedValueOnce({
+      has_structured_content: false,
+      content_type: "other",
+      description: "",
+      extracted_text: "",
+      intent_hint: null,
+      planet_hint: "",
+      confidence: 0,
+    });
     const res = await app.inject({
       method: "POST",
       url: "/captures/image",

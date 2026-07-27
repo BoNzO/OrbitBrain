@@ -1,7 +1,6 @@
 "use client";
 import { useMemoria } from "@/hooks/useMemoria";
 import { MemoriaTimeline } from "@/components/memoria/MemoriaTimeline";
-import { NavBar } from "@/components/ui/NavBar";
 
 export default function MemoriaPage() {
   const { snapshots, isLoading, planets, notesThisWeek } = useMemoria();
@@ -40,8 +39,6 @@ export default function MemoriaPage() {
           />
         </div>
       )}
-
-      <NavBar />
     </main>
   );
 }

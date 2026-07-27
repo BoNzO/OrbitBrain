@@ -1,5 +1,6 @@
 import { config } from "../config.js";
 import { getClient } from "./client.js";
+import { extractJson } from "./json-utils.js";
 import type { InterpretationResult, IntentUrgency } from "../types.js";
 
 const SYSTEM_PROMPT = `Sei il motore cognitivo di MIRROR, un'app per persone con ADHD.
@@ -26,18 +27,28 @@ export async function interpretCapture(
       ? `\nPianeti esistenti: ${existingPlanetNames.join(", ")}`
       : "";
 
-  const response = await getClient().chat.completions.create({
-    model: config.opencode.model,
-    messages: [
-      { role: "system", content: SYSTEM_PROMPT },
-      { role: "user", content: `Pensiero: "${rawText}"${context}` },
-    ],
-    temperature: 0.3,
-    max_tokens: 300,
-  });
-
+  let responseContent = "{}";
   try {
-    const parsed = JSON.parse(response.choices[0]?.message?.content ?? "{}");
+    const response = await getClient().chat.completions.create({
+      model: config.opencode.model,
+      messages: [
+        { role: "system", content: SYSTEM_PROMPT },
+        { role: "user", content: `Pensiero: "${rawText}"${context}` },
+      ],
+      temperature: 0.3,
+      max_tokens: 600,
+    });
+    responseContent = response.choices?.[0]?.message?.content ?? "{}";
+  } catch {
+    return { type: "context", content: rawText, needs_clarification: false };
+  }
+
+  const cleanContent = responseContent
+    .replace(/<think>[\s\S]*?<\/think>/g, "")
+    .trim();
+
+  const parsed = extractJson(cleanContent);
+  if (parsed) {
     return {
       type: parsed.type ?? "context",
       content: parsed.content ?? rawText,
@@ -46,7 +57,6 @@ export async function interpretCapture(
       needs_clarification: parsed.needs_clarification ?? false,
       clarification_question: parsed.clarification_question,
     };
-  } catch {
-    return { type: "context", content: rawText, needs_clarification: false };
   }
+  return { type: "context", content: rawText, needs_clarification: false };
 }

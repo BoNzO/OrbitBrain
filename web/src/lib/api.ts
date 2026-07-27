@@ -2,12 +2,18 @@ const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
 async function fetchApi<T>(path: string, options?: RequestInit): Promise<T> {
   const token = await (window as any).Clerk?.session?.getToken();
+  const headers: Record<string, string> = {
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+  if (options?.body) {
+    headers["Content-Type"] = "application/json";
+  }
   const res = await fetch(`${BASE_URL}${path}`, {
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
     ...options,
+    headers: {
+      ...headers,
+      ...(options?.headers as Record<string, string>),
+    },
   });
   if (res.status === 401) {
     window.location.href = "/sign-in";
@@ -22,12 +28,30 @@ export const api = {
     list: () => fetchApi<import("./types").Planet[]>("/planets"),
     proposed: () => fetchApi<import("./types").Planet[]>("/planets/proposed"),
     get: (id: string) => fetchApi<import("./types").Planet>(`/planets/${id}`),
+    create: (name: string) =>
+      fetchApi<import("./types").Planet>("/planets", {
+        method: "POST",
+        body: JSON.stringify({ name }),
+      }),
     confirm: (id: string) =>
       fetchApi(`/planets/${id}/confirm`, { method: "POST" }),
     delete: (id: string) =>
       fetchApi(`/planets/${id}`, { method: "DELETE", body: "{}" }),
     intents: (id: string) =>
       fetchApi<import("./types").Intent[]>(`/planets/${id}/intents`),
+    createIntent: (
+      planetId: string,
+      text: string,
+      options?: { urgency?: string; event_date?: string },
+    ) =>
+      fetchApi(`/planets/${planetId}/intents`, {
+        method: "POST",
+        body: JSON.stringify({
+          text,
+          urgency: options?.urgency,
+          event_date: options?.event_date,
+        }),
+      }),
     notes: (id: string) =>
       fetchApi<import("./types").Note[]>(`/planets/${id}/notes`),
     moveIntent: (planetId: string, intentId: string, targetPlanetId: string) =>
@@ -52,6 +76,15 @@ export const api = {
       }),
     portaOggi: (id: string) =>
       fetchApi(`/planets/${id}/porta-oggi`, { method: "POST" }),
+    processInput: (planetId: string, text: string) =>
+      fetchApi<{
+        type: "intent" | "note" | "ambiguous";
+        id?: string;
+        clarification?: string;
+      }>(`/planets/${planetId}/process-input`, {
+        method: "POST",
+        body: JSON.stringify({ text }),
+      }),
   },
   surface: {
     today: () => fetchApi<import("./types").DailySurface>("/surface/today"),
@@ -140,6 +173,19 @@ export const api = {
       fetchApi(`/planets/proposals/split/${id}/accept`, { method: "POST" }),
     rejectSplit: (id: string) =>
       fetchApi(`/planets/proposals/split/${id}/reject`, { method: "POST" }),
+  },
+  intents: {
+    listAll: () =>
+      fetchApi<(import("./types").Intent & { planet_name: string })[]>(
+        "/intents",
+      ),
+    deleteIntent: (id: string) =>
+      fetchApi(`/intents/${id}`, { method: "DELETE", body: "{}" }),
+    updateIntent: (id: string, text: string) =>
+      fetchApi(`/intents/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ text }),
+      }),
   },
   insights: {
     list: () => fetchApi<import("./types").Insight[]>("/insights"),

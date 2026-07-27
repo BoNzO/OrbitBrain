@@ -32,14 +32,23 @@ export function createPlanet(name: string, confirmed = false): Planet {
 }
 
 export function getPlanetById(id: string): Planet | null {
-  const row = getDb().prepare("SELECT * FROM planets WHERE id = ?").get(id);
+  const row = getDb()
+    .prepare(
+      `SELECT p.*, COALESCE((SELECT COUNT(*) FROM notes WHERE planet_id = p.id), 0) as mass
+       FROM planets p WHERE p.id = ?`,
+    )
+    .get(id);
   return row ? rowToPlanet(row as Record<string, unknown>) : null;
 }
 
 export function getAllPlanets(confirmedOnly = true): Planet[] {
-  const sql = confirmedOnly
-    ? "SELECT * FROM planets WHERE confirmed = 1 ORDER BY orbital_distance ASC"
-    : "SELECT * FROM planets ORDER BY orbital_distance ASC";
+  const baseSql = `
+    SELECT p.*, COALESCE(COUNT(n.id), 0) as mass
+    FROM planets p
+    LEFT JOIN notes n ON n.planet_id = p.id
+  `;
+  const whereClause = confirmedOnly ? "WHERE p.confirmed = 1" : "";
+  const sql = `${baseSql} ${whereClause} GROUP BY p.id ORDER BY p.orbital_distance ASC`;
   return getDb()
     .prepare(sql)
     .all()
@@ -117,6 +126,23 @@ export function confirmPlanet(planetId: string): void {
 export function deletePlanet(planetId: string): void {
   const db = getDb();
   db.pragma("foreign_keys = OFF");
+
+  // Clean vector tables first
+  const noteVecRowids = db
+    .prepare(
+      "SELECT vec_rowid FROM notes WHERE planet_id = ? AND vec_rowid IS NOT NULL",
+    )
+    .all(planetId) as { vec_rowid: number }[];
+  const intentVecRowids = db
+    .prepare(
+      "SELECT vec_rowid FROM intents WHERE planet_id = ? AND vec_rowid IS NOT NULL",
+    )
+    .all(planetId) as { vec_rowid: number }[];
+  const delNotesVec = db.prepare("DELETE FROM notes_vec WHERE rowid = ?");
+  for (const r of noteVecRowids) delNotesVec.run(r.vec_rowid);
+  const delIntentsVec = db.prepare("DELETE FROM intents_vec WHERE rowid = ?");
+  for (const r of intentVecRowids) delIntentsVec.run(r.vec_rowid);
+
   db.prepare("DELETE FROM notes WHERE planet_id = ?").run(planetId);
   db.prepare("DELETE FROM intents WHERE planet_id = ?").run(planetId);
   db.prepare("DELETE FROM captures WHERE planet_id = ?").run(planetId);
@@ -146,6 +172,12 @@ export function updateNote(noteId: string, text: string): void {
 
 export function deleteNote(noteId: string): void {
   const db = getDb();
+  const note = db
+    .prepare("SELECT vec_rowid FROM notes WHERE id = ?")
+    .get(noteId) as { vec_rowid: number | null } | undefined;
+  if (note?.vec_rowid) {
+    db.prepare("DELETE FROM notes_vec WHERE rowid = ?").run(note.vec_rowid);
+  }
   db.prepare("UPDATE captures SET note_id = NULL WHERE note_id = ?").run(
     noteId,
   );

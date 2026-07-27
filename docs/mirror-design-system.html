@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MIRROR — Design System</title>
+<style>
+  :root{
+    --bg:#08080D;
+    --bg-elev:#0F0F17;
+    --card:#15151F;
+    --card-2:#1B1B27;
+    --border:#26263А;
+    --border-soft: rgba(255,255,255,0.08);
+    --violet:#6C5DE8;
+    --violet-2:#8B7CF6;
+    --violet-deep:#4A3FC4;
+    --text-hi:#F5F5F8;
+    --text-mid:#A6A6B8;
+    --text-low:#6C6C7E;
+    --teal:#4ECDC4;
+    --orange:#E8734A;
+    --blue:#5B8DEF;
+    --green:#4CC790;
+    --gold:#E8B94A;
+    --pink:#C767D9;
+    --radius-xl:28px;
+    --radius-lg:20px;
+    --radius-md:14px;
+    --radius-sm:9px;
+    --font: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+    --mono: 'SF Mono', 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -5%, rgba(108,93,232,0.18), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 90% 10%, rgba(78,205,196,0.08), transparent 55%),
+      var(--bg);
+    color:var(--text-hi);
+    font-family:var(--font);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:120px;
+  }
+
+  .wrap{max-width:1180px;margin:0 auto;padding:64px 32px 0;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    padding-bottom:48px;border-bottom:1px solid var(--border-soft);margin-bottom:56px;
+    flex-wrap:wrap;gap:24px;
+  }
+  .hero-mark{display:flex;align-items:center;gap:16px;}
+  .hero-orb{
+    width:56px;height:56px;border-radius:50%;
+    background:radial-gradient(circle at 32% 28%, #B9AEFF 0%, var(--violet) 42%, var(--violet-deep) 78%, #1a1440 100%);
+    box-shadow:0 0 40px rgba(108,93,232,0.55), inset -6px -6px 14px rgba(0,0,0,0.45);
+    flex-shrink:0;
+  }
+  .hero h1{
+    font-size:15px;letter-spacing:0.22em;text-transform:uppercase;
+    color:var(--text-mid);font-weight:600;margin:0 0 4px;
+  }
+  .hero h2{font-size:34px;margin:0;font-weight:700;letter-spacing:-0.01em;}
+  .hero p{color:var(--text-mid);font-size:15px;max-width:420px;margin:8px 0 0;}
+  .hero-tag{
+    font-family:var(--mono);font-size:12px;color:var(--violet-2);
+    border:1px solid rgba(139,124,246,0.35);background:rgba(108,93,232,0.08);
+    padding:6px 14px;border-radius:100px;white-space:nowrap;
+  }
+
+  /* ---------- SECTION SHELL ---------- */
+  section{margin-bottom:72px;}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:24px;}
+  .sec-num{font-family:var(--mono);color:var(--violet-2);font-size:13px;}
+  .sec-head h3{font-size:22px;margin:0;font-weight:700;}
+  .sec-desc{color:var(--text-mid);font-size:14.5px;margin:-12px 0 28px;max-width:640px;}
+
+  /* ---------- COLOR ---------- */
+  .swatch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;}
+  .swatch{
+    border-radius:var(--radius-md);overflow:hidden;background:var(--card);
+    border:1px solid var(--border-soft);
+  }
+  .swatch-fill{height:88px;}
+  .swatch-info{padding:12px 14px;}
+  .swatch-name{font-size:13.5px;font-weight:600;}
+  .swatch-hex{font-family:var(--mono);font-size:12px;color:var(--text-mid);margin-top:2px;}
+  .swatch-use{font-size:11.5px;color:var(--text-low);margin-top:6px;line-height:1.4;}
+
+  /* Planet palette row */
+  .planet-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;margin-top:16px;}
+  .planet-chip{
+    background:var(--card);border:1px solid var(--border-soft);border-radius:var(--radius-md);
+    padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:10px;
+  }
+  .planet-dot{width:34px;height:34px;border-radius:50%;box-shadow: inset -5px -5px 10px rgba(0,0,0,0.5), 0 0 18px -4px currentColor;}
+  .planet-chip .name{font-size:13px;font-weight:600;}
+  .planet-chip .hex{font-family:var(--mono);font-size:11px;color:var(--text-mid);}
+
+  /* ---------- TYPE ---------- */
+  .type-row{
+    display:flex;align-items:baseline;justify-content:space-between;
+    padding:22px 4px;border-bottom:1px solid var(--border-soft);gap:24px;flex-wrap:wrap;
+  }
+  .type-row:last-child{border-bottom:none;}
+  .type-sample{font-weight:700;letter-spacing:-0.01em;}
+  .type-meta{font-family:var(--mono);font-size:12px;color:var(--text-mid);text-align:right;white-space:nowrap;}
+  .type-meta span{display:block;color:var(--text-low);}
+
+  .type-face-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px;}
+  @media(max-width:640px){.type-face-cards{grid-template-columns:1fr;}}
+  .face-card{background:var(--card);border:1px solid var(--border-soft);border-radius:var(--radius-lg);padding:24px;}
+  .face-card .role{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--violet-2);font-weight:700;margin-bottom:10px;}
+  .face-card .big{font-size:32px;font-weight:700;margin-bottom:6px;}
+  .face-card .desc{font-size:13px;color:var(--text-mid);}
+
+  /* ---------- GRID / SPACING ---------- */
+  .token-table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  .token-table th{
+    text-align:left;color:var(--text-low);font-weight:600;font-size:11px;
+    letter-spacing:.08em;text-transform:uppercase;padding:0 14px 10px;border-bottom:1px solid var(--border-soft);
+  }
+  .token-table td{padding:14px;border-bottom:1px solid var(--border-soft);color:var(--text-mid);}
+  .token-table td:first-child{color:var(--text-hi);font-family:var(--mono);}
+  .radius-demo{width:40px;height:40px;background:var(--violet);display:inline-block;}
+
+  /* ---------- COMPONENT GRID ---------- */
+  .comp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;}
+  .comp-card{
+    background:var(--card);border:1px solid var(--border-soft);border-radius:var(--radius-lg);
+    padding:26px;display:flex;flex-direction:column;gap:18px;
+  }
+  .comp-label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-low);font-weight:700;}
+
+  /* Buttons */
+  .btn{
+    border:none;border-radius:16px;padding:15px 20px;font-family:var(--font);
+    font-size:14.5px;font-weight:600;cursor:pointer;width:100%;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .btn-primary{background:linear-gradient(180deg,#7A6CF0,#5C4DE0);color:#fff;box-shadow:0 6px 18px -6px rgba(108,93,232,0.65);}
+  .btn-secondary{background:var(--card-2);color:var(--text-hi);border:1px solid var(--border-soft);}
+  .btn-ghost{background:transparent;color:var(--violet-2);font-weight:600;padding:6px;}
+
+  /* status pill / tag pill */
+  .pill{
+    display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;
+    padding:7px 14px;border-radius:100px;
+  }
+  .pill-active{background:rgba(76,199,144,0.14);color:var(--green);}
+  .pill-dormant{background:rgba(255,255,255,0.06);color:var(--text-mid);}
+  .tag-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .tag{background:var(--card-2);border:1px solid var(--border-soft);color:var(--text-mid);font-size:12.5px;padding:7px 13px;border-radius:100px;}
+
+  /* step badge */
+  .step-badge{
+    width:28px;height:28px;border-radius:50%;background:var(--violet);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;
+  }
+
+  /* progress */
+  .progress-track{height:6px;border-radius:100px;background:var(--card-2);overflow:hidden;}
+  .progress-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--violet-deep),var(--violet-2));}
+
+  /* checkbox */
+  .check-item{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--text-mid);}
+  .check-box{width:18px;height:18px;border-radius:6px;border:1.5px solid var(--border);flex-shrink:0;}
+  .check-box.on{background:var(--teal);border-color:var(--teal);position:relative;}
+
+  /* card w/ icon */
+  .icon-badge{
+    width:40px;height:40px;border-radius:12px;background:rgba(108,93,232,0.14);
+    display:flex;align-items:center;justify-content:center;color:var(--violet-2);flex-shrink:0;
+  }
+
+  /* stat block */
+  .stat{display:flex;flex-direction:column;gap:2px;}
+  .stat .num{font-size:26px;font-weight:700;}
+  .stat .label{font-size:12px;color:var(--text-low);}
+
+  /* nav bar */
+  .nav-bar{
+    display:flex;justify-content:space-around;align-items:center;
+    background:var(--card-2);border-radius:100px;padding:10px 14px;border:1px solid var(--border-soft);
+  }
+  .nav-dot{width:20px;height:20px;border-radius:6px;background:var(--text-low);opacity:0.5;}
+  .nav-dot.active{
+    width:44px;height:44px;border-radius:50%;background:linear-gradient(180deg,#7A6CF0,#5C4DE0);
+    opacity:1;box-shadow:0 4px 14px -3px rgba(108,93,232,0.7);
+  }
+
+  /* status bar sample */
+  .statusbar{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--text-hi);padding:2px 4px;}
+
+  /* elevation swatches */
+  .elev-row{display:flex;gap:16px;flex-wrap:wrap;}
+  .elev-box{width:120px;height:80px;border-radius:var(--radius-md);display:flex;align-items:flex-end;padding:10px;font-size:11px;color:var(--text-low);font-family:var(--mono);}
+  .elev-0{background:var(--bg);border:1px solid var(--border-soft);}
+  .elev-1{background:var(--card);border:1px solid var(--border-soft);}
+  .elev-2{background:var(--card-2);border:1px solid var(--border);box-shadow:0 10px 30px -12px rgba(0,0,0,0.7);}
+
+  /* iconography */
+  .icon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:14px;}
+  .icon-tile{
+    aspect-ratio:1;background:var(--card);border:1px solid var(--border-soft);border-radius:var(--radius-md);
+    display:flex;align-items:center;justify-content:center;color:var(--violet-2);
+  }
+
+  footer{
+    max-width:1180px;margin:0 auto;padding:40px 32px 0;color:var(--text-low);
+    font-size:12.5px;border-top:1px solid var(--border-soft);
+  }
+
+  @media(max-width:640px){
+    .wrap{padding:40px 18px 0;}
+    .hero h2{font-size:26px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="hero-mark">
+      <div class="hero-orb"></div>
+      <div>
+        <h1>Design System</h1>
+        <h2>MIRROR</h2>
+        <p>Mental Input &amp; Reflection Router — un universo cognitivo personale. Estetica: buio profondo, viola come stella centrale, dati personali come pianeti.</p>
+      </div>
+    </div>
+    <div class="hero-tag">v1.0 · estratto dagli screen di prodotto</div>
+  </div>
+
+  <!-- COLOR -->
+  <section>
+    <div class="sec-head"><span class="sec-num">01</span><h3>Colore</h3></div>
+    <p class="sec-desc">Il tema è "spazio profondo": superfici quasi nere, un solo accento saturo (viola), e colori di categoria caldi/freddi riservati esclusivamente ai "pianeti" per creare orientamento visivo immediato.</p>
+
+    <div class="swatch-grid">
+      <div class="swatch">
+        <div class="swatch-fill" style="background:#08080D;"></div>
+        <div class="swatch-info">
+          <div class="swatch-name">Background</div>
+          <div class="swatch-hex">#08080D</div>
+          <div class="swatch-use">Sfondo app, quasi nero con leggera dominante blu-viola</div>
+        </div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-fill" style="background:#15151F;"></div>
+        <div class="swatch-info">
+          <div class="swatch-name">Surface / Card</div>
+          <div class="swatch-hex">#15151F</div>
+          <div class="swatch-use">Card, input, contenitori primari</div>
+        </div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-fill" style="background:#1B1B27;"></div>
+        <div class="swatch-info">
+          <div class="swatch-name">Surface Elevata</div>
+          <div class="swatch-hex">#1B1B27</div>
+          <div class="swatch-use">Pulsanti secondari, chip, nav bar</div>
+        </div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-fill" style="background:linear-gradient(135deg,#8B7CF6,#5C4DE0);"></div>
+        <div class="swatch-info">
+          <div class="swatch-name">Viola primario</div>
+          <div class="swatch-hex">#6C5DE8</div>
+          <div class="swatch-use">CTA, badge numerati, progress, link attivi</div>
+        </div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-fill" style="background:#4A3FC4;"></div>
+        <div class="swatch-info">
+          <div class="swatch-name">Viola profondo</div>
+          <div class="swatch-hex">#4A3FC4</div>
+          <div class="swatch-use">Gradiente pianeti, sfondi hero, ombre CTA</div>
+        </div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-fill" style="background:#F5F5F8;"></div>
+        <div class="swatch-info">
+          <div class="swatch-name">Testo primario</div>
+          <div class="swatch-hex">#F5F5F8</div>
+          <div class="swatch-use">Titoli, valori numerici, testo su bottone</div>
+        </div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-fill" style="background:#A6A6B8;"></div>
+        <div class="swatch-info">
+          <div class="swatch-name">Testo secondario</div>
+          <div class="swatch-hex">#A6A6B8</div>
+          <div class="swatch-use">Sottotitoli, descrizioni, label</div>
+        </div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-fill" style="background:#6C6C7E;"></div>
+        <div class="swatch-info">
+          <div class="swatch-name">Testo terziario</div>
+          <div class="swatch-hex">#6C6C7E</div>
+          <div class="swatch-use">Metadati, timestamp, placeholder</div>
+        </div>
+      </div>
+    </div>
+
+    <p class="sec-desc" style="margin-top:32px;">Palette "pianeti" — un colore per categoria/area cognitiva. Usata solo su avatar sferici, dot di stato e grafici collegati a quella categoria.</p>
+    <div class="planet-row">
+      <div class="planet-chip"><div class="planet-dot" style="background:radial-gradient(circle at 32% 28%,#8FCBE8,#5B8DEF 55%,#1a2a4a);color:#5B8DEF;"></div><div class="name">Lavoro</div><div class="hex">#5B8DEF</div></div>
+      <div class="planet-chip"><div class="planet-dot" style="background:radial-gradient(circle at 32% 28%,#F5B98F,#E8734A 55%,#3a1c10);color:#E8734A;"></div><div class="name">Creatività</div><div class="hex">#E8734A</div></div>
+      <div class="planet-chip"><div class="planet-dot" style="background:radial-gradient(circle at 32% 28%,#C9A8F5,#8B7CF6 55%,#241a3f);color:#8B7CF6;"></div><div class="name">Studio</div><div class="hex">#8B7CF6</div></div>
+      <div class="planet-chip"><div class="planet-dot" style="background:radial-gradient(circle at 32% 28%,#8FEAD9,#4ECDC4 55%,#0f2f2b);color:#4ECDC4;"></div><div class="name">Musica</div><div class="hex">#4ECDC4</div></div>
+      <div class="planet-chip"><div class="planet-dot" style="background:radial-gradient(circle at 32% 28%,#95E6BB,#4CC790 55%,#0f2a1e);color:#4CC790;"></div><div class="name">Salute</div><div class="hex">#4CC790</div></div>
+      <div class="planet-chip"><div class="planet-dot" style="background:radial-gradient(circle at 32% 28%,#E3B0EE,#C767D9 55%,#2a1230;);color:#C767D9;"></div><div class="name">Personale</div><div class="hex">#C767D9</div></div>
+    </div>
+  </section>
+
+  <!-- TYPOGRAPHY -->
+  <section>
+    <div class="sec-head"><span class="sec-num">02</span><h3>Tipografia</h3></div>
+    <p class="sec-desc">Una sans-serif geometrica unica (famiglia tipo Inter / SF Pro), nessun serif: coerente con un prodotto tecnico-analitico. Il peso comunica la gerarchia più della dimensione.</p>
+
+    <div class="type-face-cards">
+      <div class="face-card">
+        <div class="role">Display &amp; UI — Inter / SF Pro</div>
+        <div class="big">Aa Bb 128</div>
+        <div class="desc">Usata ovunque: titoli, corpo, numeri, bottoni. Nessuna seconda famiglia — la coerenza è parte dell'identità "sistema che ordina il caos".</div>
+      </div>
+      <div class="face-card">
+        <div class="role">Dati &amp; Metadati — SF Mono</div>
+        <div class="big" style="font-family:var(--mono);">00:32 · 78%</div>
+        <div class="desc">Riservata a timer, percentuali, orari e valori tecnici: rinforza la sensazione di sistema che misura e analizza.</div>
+      </div>
+    </div>
+
+    <div style="margin-top:28px;">
+      <div class="type-row"><div class="type-sample" style="font-size:34px;">Benvenuto nel tuo universo</div><div class="type-meta">Titolo H1<span>34 / 700 / -1%</span></div></div>
+      <div class="type-row"><div class="type-sample" style="font-size:22px;">Il tuo universo è quasi pronto</div><div class="type-meta">Titolo H2<span>22 / 700 / -1%</span></div></div>
+      <div class="type-row"><div class="type-sample" style="font-size:17px;font-weight:600;">Importa le tue note</div><div class="type-meta">Titolo card<span>17 / 600</span></div></div>
+      <div class="type-row"><div class="type-sample" style="font-size:14.5px;font-weight:400;color:var(--text-mid);">Porta qui tutta la tua storia cognitiva.</div><div class="type-meta">Body<span>14.5 / 400 / 1.5 line</span></div></div>
+      <div class="type-row"><div class="type-sample" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-low);">Pianeta attivo</div><div class="type-meta">Eyebrow / Label<span>12 / 600 / uppercase</span></div></div>
+      <div class="type-row"><div class="type-sample" style="font-size:11px;color:var(--text-low);">3 giorni fa</div><div class="type-meta">Caption<span>11 / 400</span></div></div>
+    </div>
+  </section>
+
+  <!-- SPACING & RADIUS -->
+  <section>
+    <div class="sec-head"><span class="sec-num">03</span><h3>Forma &amp; spaziatura</h3></div>
+    <p class="sec-desc">Raggi molto generosi: l'app non ha quasi angoli vivi, coerente con la metafora organica dei "pianeti". Più un elemento è un contenitore principale, più il raggio cresce.</p>
+    <table class="token-table">
+      <tr><th>Token</th><th>Valore</th><th>Uso</th></tr>
+      <tr><td>radius-xl</td><td>28px</td><td>Schermata/card pianeta, modali a tutta altezza</td></tr>
+      <tr><td>radius-lg</td><td>20px</td><td>Card contenuto, intent card, riquadri capture</td></tr>
+      <tr><td>radius-md</td><td>14px</td><td>Bottoni primari, input, icon badge</td></tr>
+      <tr><td>radius-full</td><td>100px</td><td>Pillole di stato, tag, nav bar, progress bar</td></tr>
+      <tr><td>space unit</td><td>4px base</td><td>Scala 4 · 8 · 12 · 16 · 24 · 32 · 48</td></tr>
+    </table>
+  </section>
+
+  <!-- COMPONENTS -->
+  <section>
+    <div class="sec-head"><span class="sec-num">04</span><h3>Componenti</h3></div>
+    <p class="sec-desc">I building block ricorrenti su tutte le 20+ schermate del flusso onboarding → home → dettaglio pianeta → intent → capture → ricerca → profilo.</p>
+
+    <div class="comp-grid">
+
+      <div class="comp-card">
+        <div class="comp-label">Bottoni</div>
+        <button class="btn btn-primary">Inizia il viaggio</button>
+        <button class="btn btn-secondary">Annulla</button>
+        <button class="btn btn-ghost">Ho già un account</button>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-label">Step badge (onboarding)</div>
+        <div style="display:flex;gap:10px;">
+          <div class="step-badge">1</div>
+          <div class="step-badge" style="background:var(--card-2);color:var(--text-mid);">2</div>
+          <div class="step-badge" style="background:var(--card-2);color:var(--text-mid);">3</div>
+        </div>
+        <div style="font-size:12.5px;color:var(--text-mid);">Cerchio pieno 28px, numero centrato, colore = stato (attivo/completato vs. da fare)</div>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-label">Progress bar</div>
+        <div class="progress-track"><div class="progress-fill" style="width:78%;"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-mid);"><span>Importazione in corso</span><span>78%</span></div>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-label">Pillola di stato</div>
+        <div style="display:flex;gap:8px;">
+          <span class="pill pill-active">● Attivo</span>
+          <span class="pill pill-dormant">Dormiente</span>
+        </div>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-label">Tag / pill filtro</div>
+        <div class="tag-row">
+          <span class="tag">Lavoro</span>
+          <span class="tag">Idee</span>
+          <span class="tag">Progetto</span>
+        </div>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-label">Checklist</div>
+        <div class="check-item"><div class="check-box on"></div>Selezionare i clip migliori</div>
+        <div class="check-item"><div class="check-box"></div>Montare prima bozza</div>
+        <div class="check-item"><div class="check-box"></div>Aggiungere musica</div>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-label">Icon badge + testo</div>
+        <div style="display:flex;gap:12px;align-items:flex-start;">
+          <div class="icon-badge">◎</div>
+          <div>
+            <div style="font-weight:600;font-size:13.5px;">Import Progress</div>
+            <div style="font-size:12.5px;color:var(--text-mid);">Il sistema analizza e comprende il tuo contenuto.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-label">Stat block</div>
+        <div style="display:flex;gap:28px;">
+          <div class="stat"><div class="num">1.247</div><div class="label">Note totali</div></div>
+          <div class="stat"><div class="num">18</div><div class="label">Pianeti</div></div>
+        </div>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-label">Nav bar (bottom)</div>
+        <div class="nav-bar">
+          <div class="nav-dot"></div>
+          <div class="nav-dot"></div>
+          <div class="nav-dot active"></div>
+          <div class="nav-dot"></div>
+          <div class="nav-dot"></div>
+        </div>
+        <div style="font-size:12px;color:var(--text-mid);">5 icone, azione centrale "+" evidenziata con gradiente viola</div>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-label">Status bar (iOS)</div>
+        <div class="statusbar"><span>9:41</span><span>▂▄▆ ▻ 🔋</span></div>
+        <div style="font-size:12px;color:var(--text-mid);">Sempre presente in cima agli screen prodotto, coerenza mock-up iOS</div>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-label">Dot pagination</div>
+        <div style="display:flex;gap:6px;">
+          <div style="width:6px;height:6px;border-radius:50%;background:var(--text-low);opacity:.4;"></div>
+          <div style="width:6px;height:6px;border-radius:50%;background:var(--text-low);opacity:.4;"></div>
+          <div style="width:20px;height:6px;border-radius:100px;background:var(--violet);"></div>
+          <div style="width:6px;height:6px;border-radius:50%;background:var(--text-low);opacity:.4;"></div>
+        </div>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-label">Voice / waveform</div>
+        <div style="display:flex;align-items:center;gap:2px;height:32px;">
+          <span style="width:3px;background:var(--violet-2);height:40%;border-radius:2px;"></span>
+          <span style="width:3px;background:var(--violet-2);height:80%;border-radius:2px;"></span>
+          <span style="width:3px;background:var(--violet-2);height:55%;border-radius:2px;"></span>
+          <span style="width:3px;background:var(--violet-2);height:100%;border-radius:2px;"></span>
+          <span style="width:3px;background:var(--violet-2);height:30%;border-radius:2px;"></span>
+          <span style="width:3px;background:var(--violet-2);height:65%;border-radius:2px;"></span>
+          <span style="width:3px;background:var(--violet-2);height:45%;border-radius:2px;"></span>
+        </div>
+        <div style="font-size:12px;color:var(--text-mid);">Registrazione capture vocale, colore viola-2, barre a onda</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ELEVATION -->
+  <section>
+    <div class="sec-head"><span class="sec-num">05</span><h3>Elevazione &amp; profondità</h3></div>
+    <p class="sec-desc">Nessun neumorfismo marcato: la profondità nasce da illustrazioni radiali (glow dei pianeti/galassie) più che da ombre sulle card, che restano quasi piatte.</p>
+    <div class="elev-row">
+      <div class="elev-box elev-0">bg / base</div>
+      <div class="elev-box elev-1">surface / card</div>
+      <div class="elev-box elev-2">elevata / modali</div>
+    </div>
+  </section>
+
+  <!-- ICONOGRAPHY & ILLUSTRATION -->
+  <section>
+    <div class="sec-head"><span class="sec-num">06</span><h3>Iconografia &amp; illustrazione</h3></div>
+    <p class="sec-desc">Icone line-style a peso costante, sempre dentro badge circolari o quadrati arrotondati. Il livello illustrativo (pianeti, galassie, sistemi solari) è il vero elemento firma del brand: gradienti radiali sferici con glow esterno, mai piatti.</p>
+    <div class="icon-grid">
+      <div class="icon-tile">◐</div>
+      <div class="icon-tile">✦</div>
+      <div class="icon-tile">◎</div>
+      <div class="icon-tile">☍</div>
+      <div class="icon-tile">⟡</div>
+      <div class="icon-tile">☉</div>
+    </div>
+  </section>
+
+  <!-- SIGNATURE PRINCIPLE -->
+  <section>
+    <div class="sec-head"><span class="sec-num">07</span><h3>Elemento firma</h3></div>
+    <div class="comp-card" style="max-width:640px;">
+      <div style="display:flex;gap:20px;align-items:center;">
+        <div style="width:64px;height:64px;border-radius:50%;flex-shrink:0;
+          background:radial-gradient(circle at 32% 28%, #B9AEFF 0%, var(--violet) 42%, var(--violet-deep) 78%, #1a1440 100%);
+          box-shadow:0 0 40px rgba(108,93,232,0.5), inset -8px -8px 16px rgba(0,0,0,0.45);"></div>
+        <div style="font-size:13.5px;color:var(--text-mid);">
+          <strong style="color:var(--text-hi);">La sfera-pianeta con glow radiale</strong> è la metafora ricorrente dell'intero prodotto: ogni area della mente dell'utente (lavoro, salute, creatività…) è un corpo celeste con luce propria, in orbita attorno a una "stella centrale" — l'utente stesso. Ricompare in ogni schermata come avatar di categoria, indicatore di stato e sfondo hero.
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  MIRROR Design System — documento estratto dagli screenshot forniti (onboarding, home sistema solare, dettaglio pianeta, intents, capture, ricerca, profilo). Token indicativi, da validare con i file sorgente (Figma / CSS reali) del prodotto.
+</footer>
+
+</body>
+</html>

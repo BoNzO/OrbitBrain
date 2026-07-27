@@ -2,6 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development. Steps use `- [ ]` syntax for tracking.
 
+> **Design System**: See `docs/mirror-design-system.html` for authoritative design tokens (colors, typography, spacing, radii, components, iconography).
+
 **Goal:** Costruire il backend core di MIRROR v3. Rispetto alla v2, tre differenze principali:
 - `creatures` → `planets` ovunque
 - Tabella `notes` separata da `captures` (le note hanno storia, le capture sono eventi)

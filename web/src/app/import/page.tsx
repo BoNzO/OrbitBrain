@@ -4,7 +4,6 @@ import { useImport } from "@/hooks/useImport";
 import { ImportUploader } from "@/components/import/ImportUploader";
 import { ImportProgress } from "@/components/import/ImportProgress";
 import { ProposedPlanetsReview } from "@/components/import/ProposedPlanetsReview";
-import { NavBar } from "@/components/ui/NavBar";
 
 export default function ImportPage() {
   const { session, isProcessing, error, startImport, confirmPlanets } =
@@ -80,8 +79,6 @@ export default function ImportPage() {
           </div>
         )}
       </div>
-
-      <NavBar />
     </main>
   );
 }

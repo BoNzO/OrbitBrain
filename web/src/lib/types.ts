@@ -57,6 +57,8 @@ export interface Note {
   title: string | null;
   source: string;
   original_date: string | null;
+  image_url: string | null;
+  ocr_text: string | null;
   created_at: string;
 }
 
@@ -67,6 +69,8 @@ export interface Intent {
   status: "open" | "done" | "archived";
   urgency: "oggi" | "settimana" | "indefinito";
   snooze_until: string | null;
+  event_date: string | null;
+  event_summary: string | null;
   created_at: string;
 }
 

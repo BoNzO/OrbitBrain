@@ -3,10 +3,31 @@ import { useEffect, useRef } from "react";
 
 interface Props {
   size?: number;
+  color?: string;
   className?: string;
 }
 
-export function PlanetVisual({ size = 200, className = "" }: Props) {
+function hexToRgb(hex: string): [number, number, number] {
+  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  return result
+    ? [
+        parseInt(result[1], 16),
+        parseInt(result[2], 16),
+        parseInt(result[3], 16),
+      ]
+    : [108, 93, 232];
+}
+
+function rgba(hex: string, a: number): string {
+  const [r, g, b] = hexToRgb(hex);
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+export function PlanetVisual({
+  size = 200,
+  color = "#6C5DE8",
+  className = "",
+}: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -15,19 +36,26 @@ export function PlanetVisual({ size = 200, className = "" }: Props) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let frame = 0;
-    let id: number;
+    const [br, bg, bb] = hexToRgb(color);
     const cx = size / 2;
     const cy = size / 2;
     const r = size * 0.38;
 
+    // Pre-compute gradient colors
+    const highlight = `rgb(${Math.min(255, br + (255 - br) * 0.55)},${Math.min(255, bg + (255 - bg) * 0.55)},${Math.min(255, bb + (255 - bb) * 0.55)})`;
+    const darkEdge = `rgb(${Math.round(br * 0.4)},${Math.round(bg * 0.4)},${Math.round(bb * 0.4)})`;
+    const coreShadow = `rgb(${Math.round(br * 0.1)},${Math.round(bg * 0.1)},${Math.round(bb * 0.1)})`;
+
     // Stars background
-    const stars = Array.from({ length: 80 }, () => ({
+    const stars = Array.from({ length: 60 }, () => ({
       x: Math.random() * size,
       y: Math.random() * size,
-      r: Math.random() * 1.2 + 0.3,
-      a: Math.random() * 0.5 + 0.1,
+      rv: Math.random() * 1 + 0.3,
+      a: Math.random() * 0.4 + 0.1,
     }));
+
+    let frame = 0;
+    let id: number;
 
     function draw() {
       if (!ctx || !canvas) return;
@@ -36,73 +64,58 @@ export function PlanetVisual({ size = 200, className = "" }: Props) {
       // Stars
       for (const s of stars) {
         ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255,255,255,${s.a * (0.7 + 0.3 * Math.sin(frame * 0.02 + s.x))})`;
+        ctx.arc(s.x, s.y, s.rv, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255,255,255,${s.a * (0.6 + 0.4 * Math.sin(frame * 0.02 + s.x))})`;
         ctx.fill();
       }
 
-      // Outer glow (purple atmosphere)
+      // Outer glow (atmosphere)
       const outerGlow = ctx.createRadialGradient(
         cx,
         cy,
-        r * 0.8,
+        r * 0.7,
         cx,
         cy,
-        r * 1.6,
+        r * 1.8,
       );
-      outerGlow.addColorStop(0, "rgba(124, 58, 237, 0.12)");
-      outerGlow.addColorStop(0.5, "rgba(124, 58, 237, 0.06)");
-      outerGlow.addColorStop(1, "rgba(124, 58, 237, 0)");
+      outerGlow.addColorStop(0, rgba(color, 0.15));
+      outerGlow.addColorStop(0.5, rgba(color, 0.06));
+      outerGlow.addColorStop(1, rgba(color, 0));
       ctx.fillStyle = outerGlow;
       ctx.fillRect(0, 0, size, size);
 
-      // Planet body
+      // Planet body — spherical gradient (design system style)
       const grad = ctx.createRadialGradient(
-        cx - r * 0.25,
-        cy - r * 0.3,
+        cx - r * 0.3,
+        cy - r * 0.35,
         0,
         cx,
         cy,
         r,
       );
-      grad.addColorStop(0, "#4f46e5");
-      grad.addColorStop(0.3, "#7c3aed");
-      grad.addColorStop(0.6, "#5b21b6");
-      grad.addColorStop(0.85, "#3b0764");
-      grad.addColorStop(1, "#1e0033");
+      grad.addColorStop(0, highlight);
+      grad.addColorStop(0.35, color);
+      grad.addColorStop(0.7, darkEdge);
+      grad.addColorStop(1, coreShadow);
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.fillStyle = grad;
       ctx.fill();
 
-      // Surface detail rings (atmosphere bands)
-      for (let i = 0; i < 4; i++) {
-        const yy = cy - r * 0.5 + i * r * 0.35;
-        const rr = Math.sqrt(r * r - (yy - cy) * (yy - cy));
-        if (!rr || rr < 0) continue;
-        ctx.beginPath();
-        ctx.ellipse(
-          cx,
-          yy,
-          rr * 0.9,
-          2 + Math.sin(frame * 0.01 + i) * 0.5,
-          0,
-          0,
-          Math.PI * 2,
-        );
-        ctx.strokeStyle = `rgba(167, 139, 250, ${0.05 + i * 0.03})`;
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-      }
-
-      // Atmosphere glow edge
+      // Rim light (thin bright edge on top-left)
+      const rim = ctx.createRadialGradient(
+        cx - r * 0.35,
+        cy - r * 0.35,
+        0,
+        cx - r * 0.35,
+        cy - r * 0.35,
+        r * 0.6,
+      );
+      rim.addColorStop(0, rgba(color, 0.25));
+      rim.addColorStop(0.5, rgba(color, 0.08));
+      rim.addColorStop(1, rgba(color, 0));
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      const rim = ctx.createRadialGradient(cx, cy, r * 0.85, cx, cy, r);
-      rim.addColorStop(0, "rgba(167, 139, 250, 0)");
-      rim.addColorStop(0.6, "rgba(167, 139, 250, 0.05)");
-      rim.addColorStop(0.85, "rgba(167, 139, 250, 0.15)");
-      rim.addColorStop(1, "rgba(167, 139, 250, 0.3)");
       ctx.fillStyle = rim;
       ctx.fill();
 
@@ -113,31 +126,14 @@ export function PlanetVisual({ size = 200, className = "" }: Props) {
         r * 0.1,
         cx,
         cy + r * 0.2,
-        r * 1.2,
+        r * 1.3,
       );
       shadow.addColorStop(0, "rgba(0,0,0,0)");
-      shadow.addColorStop(0.5, "rgba(0,0,0,0.3)");
-      shadow.addColorStop(1, "rgba(0,0,0,0.7)");
+      shadow.addColorStop(0.4, "rgba(0,0,0,0.2)");
+      shadow.addColorStop(1, "rgba(0,0,0,0.6)");
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.fillStyle = shadow;
-      ctx.fill();
-
-      // Light highlight (rim light from star)
-      const light = ctx.createRadialGradient(
-        cx - r * 0.35,
-        cy - r * 0.35,
-        0,
-        cx - r * 0.35,
-        cy - r * 0.35,
-        r * 0.5,
-      );
-      light.addColorStop(0, "rgba(196, 181, 253, 0.2)");
-      light.addColorStop(0.5, "rgba(196, 181, 253, 0.05)");
-      light.addColorStop(1, "rgba(196, 181, 253, 0)");
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.fillStyle = light;
       ctx.fill();
 
       frame++;
@@ -145,17 +141,16 @@ export function PlanetVisual({ size = 200, className = "" }: Props) {
     }
     draw();
     return () => cancelAnimationFrame(id);
-  }, [size]);
+  }, [size, color]);
 
   return (
     <div className={`relative flex items-center justify-center ${className}`}>
       <div
-        className="absolute rounded-full blur-xl opacity-30"
+        className="absolute rounded-full blur-xl"
         style={{
-          width: size * 1.2,
-          height: size * 1.2,
-          background:
-            "radial-gradient(circle, rgba(124,58,237,0.2) 0%, transparent 70%)",
+          width: size * 1.3,
+          height: size * 1.3,
+          background: rgba(color, 0.12),
         }}
       />
       <canvas

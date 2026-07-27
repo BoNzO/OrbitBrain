@@ -46,5 +46,6 @@ export function usePlanetDetail(id: string) {
     snoozeIntent,
     mutate: mutatePlanet,
     mutateNotes,
+    mutateIntents,
   };
 }

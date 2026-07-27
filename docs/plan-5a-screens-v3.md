@@ -2,6 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development. Steps use `- [ ]` syntax for tracking.
 
+> **Design System**: See `docs/mirror-design-system.html` for authoritative design tokens (colors, typography, spacing, radii, components, iconography).
+
 **Prerequisito:** Piano 3 v3 completato. Piano 4 v3 consigliato (Essenza usa l'Etere search).
 
 **Differenze rispetto al Piano 5A v2:**

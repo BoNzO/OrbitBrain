@@ -21,6 +21,7 @@ export async function generateDailySurface(): Promise<DailySurface> {
 
   const db = getDb();
   const now = new Date().toISOString();
+  const todayDate = today();
   const slots: SurfaceSlot[] = [];
 
   const oggiIntents = db
@@ -95,8 +96,10 @@ export async function generateDailySurface(): Promise<DailySurface> {
   const hiddenCount = (
     db
       .prepare(
-        `SELECT COUNT(*) as n FROM intents
-    WHERE status = 'open' AND (snooze_until IS NULL OR snooze_until < ?)`,
+        `SELECT COUNT(*) as n FROM intents i
+    JOIN planets p ON i.planet_id = p.id
+    WHERE i.status = 'open' AND p.confirmed = 1
+      AND (i.snooze_until IS NULL OR i.snooze_until < ?)`,
       )
       .get(now) as { n: number }
   ).n;
@@ -104,17 +107,20 @@ export async function generateDailySurface(): Promise<DailySurface> {
   const surfaceId = randomUUID();
   const surface: DailySurface = {
     id: surfaceId,
-    date: today(),
+    date: todayDate,
     slots,
     feedback: null,
     generated_at: now,
   };
   db.prepare(
-    `INSERT INTO daily_surfaces (id, date, slots, generated_at) VALUES (?, ?, ?, ?)`,
-  ).run(surfaceId, today(), JSON.stringify(slots), now);
+    `INSERT OR IGNORE INTO daily_surfaces (id, date, slots, generated_at) VALUES (?, ?, ?, ?)`,
+  ).run(surfaceId, todayDate, JSON.stringify(slots), now);
+
+  // If the INSERT was ignored (race: another request created the surface), fetch the existing one
+  const result = getTodaySurface() ?? surface;
 
   return {
-    ...surface,
+    ...result,
     _protectedCount: Math.max(0, hiddenCount - slots.length),
   };
 }
@@ -136,15 +142,6 @@ export function completeIntent(intentId: string): void {
 
 export function portaOggi(planetId: string): boolean {
   const db = getDb();
-  const intent = db
-    .prepare(
-      `SELECT * FROM intents WHERE planet_id = ? AND status = 'open'
-      AND (snooze_until IS NULL OR snooze_until < datetime('now'))
-    ORDER BY CASE urgency WHEN 'oggi' THEN 0 WHEN 'settimana' THEN 1 ELSE 2 END, created_at ASC
-    LIMIT 1`,
-    )
-    .get(planetId) as { id: string; text: string } | null;
-  if (!intent) return false;
 
   const todayDate = today();
   let surface = db
@@ -158,20 +155,51 @@ export function portaOggi(planetId: string): boolean {
     surface = { id: sid, slots: "[]" };
   }
 
-  const slots = JSON.parse(surface.slots);
+  const intent = db
+    .prepare(
+      `SELECT * FROM intents WHERE planet_id = ? AND status = 'open'
+      AND (snooze_until IS NULL OR snooze_until < datetime('now'))
+    ORDER BY CASE urgency WHEN 'oggi' THEN 0 WHEN 'settimana' THEN 1 ELSE 2 END, created_at ASC
+    LIMIT 1`,
+    )
+    .get(planetId) as { id: string; text: string } | null;
+
+  const slots: SurfaceSlot[] = JSON.parse(surface.slots);
   const filtered = slots.filter(
-    (s: SurfaceSlot) => !(s.planet_id === planetId && s.layer === "oggi"),
+    (s) => !(s.planet_id === planetId && s.layer === "oggi"),
   );
-  const newSlot: SurfaceSlot = {
-    layer: "oggi",
-    planet_id: planetId,
-    type: "intent",
-    content: intent.text,
-    intent_id: intent.id,
-    reasoning: "Portato manualmente.",
-    manual_override: true,
-  };
-  const updated = [newSlot, ...filtered].slice(0, 9);
+
+  if (intent) {
+    const newSlot: SurfaceSlot = {
+      layer: "oggi",
+      planet_id: planetId,
+      type: "intent",
+      content: intent.text,
+      intent_id: intent.id,
+      reasoning: "Portato manualmente.",
+      manual_override: true,
+    };
+    filtered.push(newSlot);
+  } else {
+    if (!filtered.some((s) => s.planet_id === planetId)) {
+      filtered.push({
+        layer: "mente",
+        planet_id: planetId,
+        type: "note",
+        content:
+          "Non ci sono ancora intents in questo pianeta — creane uno per iniziare.",
+        reasoning: "Nessun intent attivo al momento del porta-oggi",
+      });
+    }
+    const updated = filtered.slice(0, 9);
+    db.prepare("UPDATE daily_surfaces SET slots = ? WHERE id = ?").run(
+      JSON.stringify(updated),
+      surface.id,
+    );
+    return false;
+  }
+
+  const updated = filtered.slice(0, 9);
 
   db.prepare("UPDATE daily_surfaces SET slots = ? WHERE id = ?").run(
     JSON.stringify(updated),

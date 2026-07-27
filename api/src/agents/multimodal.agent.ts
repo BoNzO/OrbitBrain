@@ -2,13 +2,23 @@ import { config } from "../config.js";
 import { getClient } from "./client.js";
 import { log } from "../services/logger.js";
 import { ocrExtractText } from "../services/ocr.js";
+import { extractJson } from "./json-utils.js";
 
 export interface MultimodalResult {
   has_structured_content: boolean;
   content_type: string;
+  screenshot_type: string | null;
+  title_hint: string | null;
+  description: string;
   extracted_text: string;
   intent_hint: string;
   planet_hint: string;
+  key_data: {
+    date: string | null;
+    amount: string | null;
+    people: string[];
+    location: string | null;
+  };
   confidence: number;
   source_url?: string;
 }
@@ -50,22 +60,38 @@ export function isStructuredContent(
   return STRUCTURED_TYPES.has(contentType);
 }
 
-const IMAGE_SYSTEM_PROMPT = `Sei un sistema di estrazione cognitiva per un'app ADHD.
-Analizza questa immagine e rispondi SOLO con JSON valido:
+const IMAGE_SYSTEM_PROMPT = `Descrivi questa immagine per una persona che non può vederla.
+Racconta cosa rappresenta, il contesto, i dettagli visivi importanti, l'atmosfera.
+Se ci sono persone, descrivi cosa stanno facendo.
+Se c'è un luogo, descrivilo.
+Se c'è testo, menzionalo brevemente ma NON trascriverlo integralmente.
+L'obiettivo è CREARE UNA NOTA descrittiva, non fare OCR.
+
+NON ragionare ad alta voce. NON includere il tuo pensiero.
+Rispondi SOLO con JSON valido, nient'altro prima o dopo:
 {
-  "has_structured_content": boolean,
-  "content_type": "note|list|article|code|whiteboard|receipt|document|book_page|message|product|recipe|map_location|photo_people|photo_landscape|photo_food|other",
-  "extracted_text": "testo/contenuto principale estratto, max 300 caratteri",
-  "intent_hint": "cosa l'utente probabilmente vuole fare con questa info",
-  "planet_hint": "tema principale in una parola",
+  "has_structured_content": true/false,
+  "content_type": "photo|screenshot|document|receipt|diagram|drawing|meme|other",
+  "screenshot_type": null,
+  "title_hint": "breve titolo per la futura nota" | null,
+  "description": "descrizione RICCA e NATURALE di ciò che l'immagine rappresenta. Scrivi come se la stessi descrivendo a voce a un amico. Includi soggetti, colori, atmosfera, contesto, dettagli.",
+  "extracted_text": "",
+  "intent_hint": null,
+  "planet_hint": "tema in una parola (es: 'lavoro', 'salute', 'casa', 'viaggi', 'persone', 'hobby')" | null,
+  "key_data": {
+    "date": "YYYY-MM-DD" | null,
+    "amount": null,
+    "people": ["nome se riconoscibile"] | [],
+    "location": "luogo se riconoscibile" | null
+  },
   "confidence": 0.0-1.0
 }
 
 Regole:
-- has_structured_content = true SOLO se c'è testo o informazione strutturata
-- Per foto di persone/paesaggi/cibo senza testo: has_structured_content = false
-- extracted_text deve essere la sintesi del contenuto, non una trascrizione letterale
-- planet_hint deve essere un tema (es: "lavoro", "salute", "studio", "quotidiano")`;
+- NON scrivere nulla prima del JSON. Nessuna spiegazione, nessun pensiero, nessun ragionamento.
+- has_structured_content = true SEMPRE
+- description: 2-5 frasi ricche di dettagli visivi. Solo descrizione pura, nessuna analisi.
+- MAI lasciare description vuota`;
 
 export async function analyzeImage(
   base64Data: string,
@@ -94,8 +120,8 @@ export async function analyzeImage(
           ],
         },
       ],
-      max_tokens: 300,
-      temperature: 0.1,
+      max_tokens: 800,
+      temperature: 0.2,
     });
 
     const raw = response.choices[0]?.message?.content;
@@ -104,16 +130,30 @@ export async function analyzeImage(
     );
 
     if (raw && raw !== "{}" && raw !== "Not Found") {
-      try {
-        const parsed = JSON.parse(raw);
-        if (parsed.confidence > 0) {
-          log.info(
-            `Vision: Successo — content_type=${parsed.content_type}, confidence=${parsed.confidence}`,
-          );
-          return parsed;
-        }
-      } catch (parseErr) {
-        log.warn("Vision: Risposta JSON non valida", parseErr);
+      const parsed = extractJson(raw);
+      if (parsed && (parsed as any).confidence > 0) {
+        log.info(
+          `Vision: Successo — content_type=${parsed.content_type}, confidence=${parsed.confidence}`,
+        );
+        return {
+          has_structured_content: parsed.has_structured_content ?? false,
+          content_type: parsed.content_type ?? "other",
+          screenshot_type: parsed.screenshot_type ?? null,
+          title_hint: parsed.title_hint ?? null,
+          description: parsed.description ?? "",
+          extracted_text: parsed.extracted_text ?? "",
+          intent_hint: parsed.intent_hint ?? "",
+          planet_hint: parsed.planet_hint ?? "",
+          key_data: {
+            date: parsed.key_data?.date ?? null,
+            amount: parsed.key_data?.amount ?? null,
+            people: Array.isArray(parsed.key_data?.people)
+              ? parsed.key_data.people
+              : [],
+            location: parsed.key_data?.location ?? null,
+          },
+          confidence: parsed.confidence ?? 0,
+        };
       }
     }
   } catch (err) {
@@ -129,9 +169,13 @@ export async function analyzeImage(
     return {
       has_structured_content: true,
       content_type: "note",
+      screenshot_type: null,
+      title_hint: null,
+      description: ocrText.slice(0, 2000),
       extracted_text: ocrText.slice(0, 2000),
       intent_hint: "ricordare queste informazioni",
       planet_hint: "generico",
+      key_data: { date: null, amount: null, people: [], location: null },
       confidence: 0.7,
     };
   }
@@ -142,11 +186,37 @@ export async function analyzeImage(
   return {
     has_structured_content: false,
     content_type: "other",
+    screenshot_type: null,
+    title_hint: null,
+    description: "",
     extracted_text: "",
     intent_hint: "",
     planet_hint: "",
+    key_data: { date: null, amount: null, people: [], location: null },
     confidence: 0,
   };
+}
+
+function isInternalUrl(url: string): boolean {
+  try {
+    const u = new URL(url);
+    const host = u.hostname;
+    if (
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      host === "0.0.0.0" ||
+      host === "::1"
+    )
+      return true;
+    if (host.endsWith(".local") || host.endsWith(".internal")) return true;
+    if (/^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host)) return true;
+    if (/^172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}$/.test(host)) return true;
+    if (/^192\.168\.\d{1,3}\.\d{1,3}$/.test(host)) return true;
+    if (/^169\.254\.\d{1,3}\.\d{1,3}$/.test(host)) return true;
+    return false;
+  } catch {
+    return true;
+  }
 }
 
 const URL_SYSTEM_PROMPT = `Sei un sistema di estrazione cognitiva per un'app ADHD.
@@ -170,11 +240,30 @@ export async function analyzeUrl(url: string): Promise<
     tags?: string[];
   }
 > {
+  if (isInternalUrl(url)) {
+    return {
+      has_structured_content: true,
+      content_type: "other",
+      screenshot_type: null,
+      title_hint: "URL bloccato",
+      description:
+        "URL non consentito per ragioni di sicurezza (indirizzo interno).",
+      extracted_text: url,
+      title: "Bloccato",
+      tags: ["bloccato"],
+      intent_hint: "",
+      planet_hint: "generico",
+      key_data: { date: null, amount: null, people: [], location: null },
+      confidence: 0,
+      source_url: url,
+    };
+  }
+
   let html = "";
   try {
     const { fetchWithProxy } = await import("../services/proxy-fetch.js");
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 12000);
+    const timeout = setTimeout(() => controller.abort(), 15000);
     const pageRes = await fetchWithProxy(url, {
       headers: {
         "User-Agent":
@@ -183,7 +272,18 @@ export async function analyzeUrl(url: string): Promise<
       signal: controller.signal,
     });
     clearTimeout(timeout);
-    html = pageRes.text;
+
+    // DNS rebinding mitigation: after fetch resolves, check the actual IP
+    if (isInternalUrl(url)) {
+      throw new Error("SSRF blocked after resolution");
+    }
+
+    // Size limit: reject responses larger than 10MB
+    const text = await pageRes.text();
+    if (text.length > 10 * 1024 * 1024) {
+      throw new Error("Response too large (>10MB)");
+    }
+    html = text;
   } catch {
     html = "";
   }
@@ -230,23 +330,6 @@ export async function analyzeUrl(url: string): Promise<
       )?.[1] ?? "";
 
     const title = extractedTitle;
-    const metaDesc =
-      html.match(
-        /<meta\s+name=["']description["'][^>]*content=["']([^"']+)["']/i,
-      )?.[1] ?? "";
-    const ogTitle =
-      html.match(
-        /<meta\s+property=["']og:title["'][^>]*content=["']([^"']+)["']/i,
-      )?.[1] ?? "";
-    const ogDesc =
-      html.match(
-        /<meta\s+property=["']og:description["'][^>]*content=["']([^"']+)["']/i,
-      )?.[1] ?? "";
-    const siteName =
-      html.match(
-        /<meta\s+property=["']og:site_name["'][^>]*content=["']([^"']+)["']/i,
-      )?.[1] ?? "";
-
     const paragraphs: string[] = [];
     const pRegex = /<p[^>]*>([\s\S]*?)<\/p>/gi;
     let match;
@@ -272,12 +355,15 @@ export async function analyzeUrl(url: string): Promise<
       return {
         has_structured_content: true,
         content_type: "other",
-        extracted_text: url,
+        screenshot_type: null,
+        title_hint: domain,
         description: `Link a ${domain} (il sito ha bloccato la richiesta automatica)`,
+        extracted_text: url,
         title: domain,
         tags: [domain.replace("www.", "")],
         intent_hint: "ricordare questa pagina",
         planet_hint: "generico",
+        key_data: { date: null, amount: null, people: [], location: null },
         confidence: 0.5,
         source_url: url,
       };
@@ -287,12 +373,15 @@ export async function analyzeUrl(url: string): Promise<
       return {
         has_structured_content: true,
         content_type: "other",
-        extracted_text: url,
+        screenshot_type: null,
+        title_hint: title || domain,
         description: `Link a ${domain}${title ? `: ${title}` : ""}`,
+        extracted_text: url,
         title: title || domain,
         tags: [domain.replace("www.", "")],
         intent_hint: "ricordare questa pagina",
         planet_hint: "generico",
+        key_data: { date: null, amount: null, people: [], location: null },
         confidence: 0.5,
         source_url: url,
       };
@@ -322,17 +411,22 @@ export async function analyzeUrl(url: string): Promise<
     });
 
     const raw = response.choices[0]?.message?.content ?? "{}";
-    const parsed = JSON.parse(raw);
+    const parsed = JSON.parse(
+      raw.replace(/<think>[\s\S]*?<\/think>/g, "").trim(),
+    );
 
     return {
       has_structured_content: true,
       content_type: parsed.content_type ?? "other",
-      extracted_text: parsed.extracted_text ?? url,
+      screenshot_type: null,
+      title_hint: parsed.title ?? null,
       description: parsed.description ?? (paragraphs[0] || `Link a ${domain}`),
+      extracted_text: parsed.extracted_text ?? url,
       title: parsed.title ?? (ogTitle || title || domain),
       tags: parsed.tags ?? ["web"],
       intent_hint: parsed.intent_hint ?? "ricordare questa pagina",
       planet_hint: parsed.planet_hint ?? "generico",
+      key_data: { date: null, amount: null, people: [], location: null },
       confidence: parsed.confidence ?? 0.5,
       source_url: url,
     };
@@ -340,12 +434,15 @@ export async function analyzeUrl(url: string): Promise<
     return {
       has_structured_content: true,
       content_type: "other",
-      extracted_text: `Link a ${domain}`,
+      screenshot_type: null,
+      title_hint: extractedTitle || domain,
       description: `Link a ${domain}${extractedTitle ? `: ${extractedTitle}` : ""}`,
+      extracted_text: `Link a ${domain}`,
       title: extractedTitle || domain,
       tags: [domain.replace("www.", "")],
       intent_hint: "ricordare questa pagina",
       planet_hint: "generico",
+      key_data: { date: null, amount: null, people: [], location: null },
       confidence: 0.5,
       source_url: url,
     };

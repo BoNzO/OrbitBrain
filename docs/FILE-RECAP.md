@@ -4,6 +4,8 @@ Ogni file del progetto, organizzato per cartella, con il piano di riferimento e 
 
 ---
 
+> **Design System**: See `docs/mirror-design-system.html` for authoritative design tokens (colors, typography, spacing, radii, components, iconography).
+
 ## Legenda
 
 ```

@@ -3,6 +3,8 @@
 **Data:** 20 luglio 2026 | **Stato:** Draft v3 — revisione maggiore  
 **Cambiamenti rispetto a v2:** Creature → Pianeti, Import Apple Notes, Motore semantico attivo come cuore
 
+> **Design System**: See `docs/mirror-design-system.html` for authoritative design tokens (colors, typography, spacing, radii, components, iconography).
+
 ---
 
 ## Cosa è cambiato e perché

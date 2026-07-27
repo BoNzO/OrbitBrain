@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useCapture } from "@/hooks/useCapture";
 import { useHaptic } from "@/hooks/useHaptic";
 import { CaptureField } from "@/components/capture/CaptureField";
-import { NavBar } from "@/components/ui/NavBar";
+
 import { api } from "@/lib/api";
 
 const IMAGE_LOADING_MSGS = [
@@ -301,8 +301,6 @@ export default function CapturePage() {
           </motion.div>
         )}
       </AnimatePresence>
-
-      <NavBar />
     </main>
   );
 }

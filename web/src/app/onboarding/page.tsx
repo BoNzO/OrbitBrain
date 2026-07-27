@@ -12,7 +12,6 @@ import { PlanetVisual } from "@/components/visuals/planet-visual";
 import { ParticleCluster } from "@/components/visuals/particle-cluster";
 import { SolarSystemVisual } from "@/components/visuals/solar-system-visual";
 import { GalaxyCenter } from "@/components/visuals/galaxy-center";
-import { NavBar } from "@/components/ui/NavBar";
 
 const INTRO_FEATURES = [
   {
@@ -94,7 +93,7 @@ export default function OnboardingPage() {
   };
 
   return (
-    <main className="min-h-dvh bg-[#06060e] flex flex-col">
+    <main className="min-h-dvh bg-[#08080D] flex flex-col">
       <AnimatePresence mode="wait">
         <motion.div
           key={step}
@@ -110,19 +109,19 @@ export default function OnboardingPage() {
             <div className="flex-1 flex flex-col items-center justify-center px-6 text-center gap-6">
               <div className="relative">
                 <PlanetVisual size={180} />
-                <div className="absolute -inset-10 rounded-full bg-gradient-to-b from-brand-600/5 to-transparent blur-3xl" />
+                <div className="absolute -inset-10 rounded-full bg-gradient-to-b from-violet/5 to-transparent blur-3xl" />
               </div>
               <div>
                 <p
-                  className="font-display text-5xl text-white tracking-logo mb-3"
-                  style={{ textShadow: "0 0 40px rgba(139,92,246,0.3)" }}
+                  className="text-[34px] font-bold tracking-[-0.01em] text-ink-hi mb-3"
+                  style={{ textShadow: "0 0 40px rgba(108,93,232,0.3)" }}
                 >
                   MIRROR
                 </p>
-                <p className="font-display text-gray-500 text-xs tracking-wider max-w-xs leading-loose">
+                <p className="text-xs text-ink-mid tracking-widest max-w-xs leading-loose font-semibold uppercase">
                   Mental Input &amp; Reflection Router
                 </p>
-                <p className="font-body text-gray-600 text-xs mt-3 max-w-[250px] leading-relaxed">
+                <p className="text-xs text-ink-low mt-3 max-w-[250px] leading-relaxed">
                   La tua mente. Mappata. Compresa. Riflessa.
                 </p>
               </div>
@@ -131,7 +130,7 @@ export default function OnboardingPage() {
               </Button>
               <button
                 onClick={skip}
-                className="font-body text-gray-600 text-xs hover:text-gray-400 transition-colors"
+                className="text-xs text-ink-low hover:text-ink-mid transition-colors font-sans"
               >
                 Ho già un account
               </button>
@@ -143,10 +142,10 @@ export default function OnboardingPage() {
             <div className="flex-1 flex flex-col items-center justify-center px-6 text-center gap-8">
               <StepBadge number={2} />
               <div>
-                <p className="font-display text-xl text-white tracking-wider mb-3">
+                <p className="text-[22px] font-bold tracking-[-0.01em] text-ink-hi mb-3">
                   Scopri cos&apos;è MIRROR
                 </p>
-                <p className="font-body text-gray-500 text-xs max-w-[280px] leading-relaxed">
+                <p className="text-sm text-ink-low max-w-[280px] leading-relaxed">
                   E cosa farà per te.
                 </p>
               </div>
@@ -154,18 +153,16 @@ export default function OnboardingPage() {
                 {INTRO_FEATURES.map((f, i) => (
                   <div
                     key={i}
-                    className="flex items-start gap-3 px-4 py-3 rounded-xl border border-brand-900/15 bg-void-900/30"
+                    className="flex items-start gap-3 px-4 py-3 rounded-20 border border-violet/20 bg-card"
                   >
-                    <div className="w-8 h-8 rounded-lg border border-brand-800/30 flex items-center justify-center text-brand-400 text-sm shrink-0">
+                    <div className="w-8 h-8 rounded-14 border border-violet/30 flex items-center justify-center text-violet-mid text-sm shrink-0">
                       {f.icon}
                     </div>
                     <div className="text-left">
-                      <p className="font-display text-gray-200 text-xs tracking-wide">
+                      <p className="text-sm font-semibold text-ink-hi">
                         {f.title}
                       </p>
-                      <p className="font-body text-gray-600 text-[10px] mt-0.5">
-                        {f.desc}
-                      </p>
+                      <p className="text-xs text-ink-low mt-0.5">{f.desc}</p>
                     </div>
                   </div>
                 ))}
@@ -175,7 +172,7 @@ export default function OnboardingPage() {
               </Button>
               <button
                 onClick={skip}
-                className="font-body text-gray-600 text-[10px] hover:text-gray-400 transition-colors"
+                className="text-[10px] text-ink-low hover:text-ink-mid transition-colors font-sans"
               >
                 Salta introduzione
               </button>
@@ -187,17 +184,17 @@ export default function OnboardingPage() {
             <div className="flex-1 flex flex-col items-center justify-center px-6 text-center gap-6">
               <StepBadge number={3} />
               <div>
-                <p className="font-display text-xl text-white tracking-wider mb-3">
+                <p className="text-[17px] font-semibold text-ink-hi mb-3">
                   Importa le tue note da Apple Notes
                 </p>
-                <p className="font-body text-gray-500 text-xs max-w-[300px] leading-relaxed">
+                <p className="text-sm text-ink-mid max-w-[300px] leading-relaxed">
                   Porta qui tutta la tua storia cognitiva. L&apos;AI analizzerà
                   il contenuto e costruirà il tuo universo semantico.
                 </p>
               </div>
               {/* Apple Notes icon */}
               <div
-                className="w-20 h-20 rounded-2xl bg-gradient-to-br from-yellow-400 via-yellow-500 to-orange-400
+                className="w-20 h-20 rounded-20 bg-gradient-to-br from-yellow-400 via-yellow-500 to-orange-400
                 flex items-center justify-center shadow-xl shadow-orange-500/30 relative overflow-hidden"
               >
                 <div className="absolute inset-2 rounded-lg bg-white/90 flex flex-col gap-1 p-2.5">
@@ -206,7 +203,7 @@ export default function OnboardingPage() {
                   <div className="h-1 w-14 rounded-full bg-gray-200 mt-1" />
                   <div className="h-1 w-10 rounded-full bg-gray-200 mt-1" />
                 </div>
-                <div className="absolute top-0 left-0 right-0 h-2 bg-yellow-300 rounded-t-2xl" />
+                <div className="absolute top-0 left-0 right-0 h-2 bg-yellow-300 rounded-t-20" />
               </div>
               <PrivacyBox className="max-w-sm" />
               <Button onClick={next} size="md">
@@ -214,7 +211,7 @@ export default function OnboardingPage() {
               </Button>
               <button
                 onClick={next}
-                className="font-body text-gray-600 text-xs hover:text-gray-400 transition-colors"
+                className="text-xs text-ink-low hover:text-ink-mid transition-colors font-sans"
               >
                 Lo farò dopo
               </button>
@@ -227,10 +224,10 @@ export default function OnboardingPage() {
               <StepBadge number={4} />
               <ParticleCluster className="rounded-full" />
               <div>
-                <p className="font-display text-lg text-white tracking-wider mb-2">
+                <p className="text-[22px] font-bold tracking-[-0.01em] text-ink-hi mb-2">
                   Importazione in corso
                 </p>
-                <p className="font-body text-gray-400 text-xs max-w-[280px] leading-relaxed">
+                <p className="text-sm text-ink-mid max-w-[280px] leading-relaxed">
                   Stiamo leggendo, comprendendo e organizzando il tuo universo
                   cognitivo.
                 </p>
@@ -243,7 +240,7 @@ export default function OnboardingPage() {
               </div>
               <button
                 onClick={skip}
-                className="font-body text-gray-600 text-xs hover:text-gray-400 transition-colors"
+                className="text-xs text-ink-low hover:text-ink-mid transition-colors font-sans"
               >
                 Annulla
               </button>
@@ -256,10 +253,10 @@ export default function OnboardingPage() {
               <StepBadge number={5} />
               <SolarSystemVisual />
               <div>
-                <p className="font-display text-lg text-white tracking-wider mb-2">
+                <p className="text-[22px] font-bold tracking-[-0.01em] text-ink-hi mb-2">
                   Il tuo universo è quasi pronto
                 </p>
-                <p className="font-body text-gray-400 text-xs max-w-[280px] leading-relaxed">
+                <p className="text-sm text-ink-mid max-w-[280px] leading-relaxed">
                   Sto mappando i tuoi mondi cognitivi...
                 </p>
               </div>
@@ -271,7 +268,7 @@ export default function OnboardingPage() {
               </div>
               <button
                 onClick={skip}
-                className="font-body text-gray-600 text-xs hover:text-gray-400 transition-colors"
+                className="text-xs text-ink-low hover:text-ink-mid transition-colors font-sans"
               >
                 Annulla
               </button>
@@ -283,22 +280,20 @@ export default function OnboardingPage() {
             <div className="flex-1 flex flex-col items-center justify-center px-6 text-center gap-6">
               <GalaxyCenter size={180} />
               <div>
-                <p className="font-display text-2xl text-white tracking-wider mb-2">
+                <p className="text-[34px] font-bold tracking-[-0.01em] text-ink-hi mb-2">
                   Benvenuto nel tuo universo
                 </p>
-                <p className="font-body text-gray-400 text-sm mb-1">
+                <p className="text-sm text-ink-mid mb-1">
                   Il sistema è pronto.
                 </p>
-                <p className="font-body text-gray-500 text-xs">
-                  Esplora i tuoi pianeti.
-                </p>
+                <p className="text-xs text-ink-low">Esplora i tuoi pianeti.</p>
               </div>
               <Button onClick={() => router.push("/solar-system")} size="lg">
                 Esplora Universo
               </Button>
               <button
                 onClick={() => router.push("/capture")}
-                className="font-body text-gray-600 text-xs hover:text-gray-400 transition-colors"
+                className="text-xs text-ink-low hover:text-ink-mid transition-colors font-sans"
               >
                 Fai un tour guidato
               </button>
@@ -318,7 +313,7 @@ export default function OnboardingPage() {
         {step > 0 && step < STEPS.length - 1 && (
           <button
             onClick={skip}
-            className="font-body text-gray-700 text-[10px] hover:text-gray-500 transition-colors"
+            className="text-[10px] text-ink-low/40 hover:text-ink-low transition-colors font-sans"
           >
             Salta
           </button>
