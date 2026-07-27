@@ -12,3 +12,10 @@ build/
 .env.production
 *.traineddata
 OnboardingSetup.png
+
+# User uploads (locally saved images)
+api/src/public/uploads/
+
+# Top-level screenshots and test images
+/Screenshot*.png
+/sole.png
